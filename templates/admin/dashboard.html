@@ -1,0 +1,29 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Admin Dashboard - {{ site.name }}{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Dashboard Analytics</h1><p class="muted">Platform health, revenue and activity.</p></div></div>
+<div class="grid grid-4 stats">
+  <div class="stat"><span class="stat-ic blue">{{ icon('users', 20) }}</span><div><small>Total Users</small><strong>{{ stats.users }}</strong><em>{{ stats.earners }} earners &middot; {{ stats.advertisers }} advertisers</em></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('layers', 20) }}</span><div><small>Tasks Posted</small><strong>{{ stats.tasks }}</strong><em><a href="{{ url_for('admin_tasks', status='pending') }}">{{ stats.pending_tasks }} awaiting approval</a></em></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('shield', 20) }}</span><div><small>Pending Proofs</small><strong>{{ stats.pending_proofs }}</strong><em><a href="{{ url_for('admin_proofs') }}">Review now</a></em></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('wallet', 20) }}</span><div><small>Pending Withdrawals</small><strong>{{ stats.pending_wd }}</strong><em><a href="{{ url_for('admin_withdrawals') }}">Process now</a></em></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('trending', 20) }}</span><div><small>Platform Profit</small><strong>{{ stats.profit|naira }}</strong><em>Fees + withdrawal fees</em></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('dollar', 20) }}</span><div><small>Total Paid to Users</small><strong>{{ stats.paid_users|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('credit-card', 20) }}</span><div><small>Manual Deposits Pending</small><strong>{{ stats.pending_dep }}</strong><em><a href="{{ url_for('admin_deposits') }}">Verify now</a></em></div></div>
+  <div class="stat danger"><span class="stat-ic red">{{ icon('flag', 20) }}</span><div><small>Fraud Alerts</small><strong>{{ stats.fraud }}</strong><em><a href="{{ url_for('admin_proofs', status='flagged') }}">Flagged proofs</a></em></div></div>
+</div>
+<div class="grid grid-main mt-24">
+  <section class="card"><div class="card-head"><h3>Revenue - last 30 days</h3></div><div class="chart-box"><canvas data-chart="line" data-source="c-rev"></canvas></div>
+    <script type="application/json" id="c-rev">{{ {'labels': revenue.labels, 'datasets': [{'label': 'Revenue (₦)', 'data': revenue.data}]}|tojson }}</script></section>
+  <section class="card"><div class="card-head"><h3>Tasks by category</h3></div>
+    {% if cats.labels %}<div class="chart-box sm"><canvas data-chart="doughnut" data-source="c-cat"></canvas></div>
+    <script type="application/json" id="c-cat">{{ {'labels': cats.labels, 'datasets': [{'label': 'Tasks', 'data': cats.data}]}|tojson }}</script>{% else %}{{ empty('No tasks yet.', 'layers') }}{% endif %}</section>
+</div>
+<div class="grid grid-main mt-24">
+  <section class="card"><div class="card-head"><h3>User growth - last 14 days</h3></div><div class="chart-box sm"><canvas data-chart="bar" data-source="c-growth"></canvas></div>
+    <script type="application/json" id="c-growth">{{ {'labels': growth.labels, 'datasets': [{'label': 'New users', 'data': growth.data}]}|tojson }}</script></section>
+  <section class="card"><div class="card-head"><h3>Recent activity</h3></div>
+    {% if feed %}<ul class="feed">{% for when, ic, text in feed %}<li><span class="feed-ic">{{ icon(ic, 16) }}</span><div>{{ text }}<small>{{ when|dt }}</small></div></li>{% endfor %}</ul>{% else %}{{ empty('No activity yet.', 'activity') }}{% endif %}</section>
+</div>
+{% endblock %}

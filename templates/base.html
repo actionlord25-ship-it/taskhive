@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ user_theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ site.name }} - {{ site.tagline }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.name }} is Nigeria's micro-task marketplace. Complete simple social tasks and get paid instantly, or post tasks and grow your brand faster.{% endblock %}">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="ads-client" content="{{ ads.client }}">
+  <meta name="theme-color" content="#0F6CFF">
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/adsense.css') }}">
+  {% if ads.client %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body class="theme-{{ user_theme }}">
+  <div id="toast-root" aria-live="polite" aria-atomic="true"></div>
+  {% block body %}{% endblock %}
+  <script>window.__FLASH = {{ get_flashed_messages(with_categories=true)|tojson }};</script>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/adsense.js') }}" defer></script>
+</body>
+</html>

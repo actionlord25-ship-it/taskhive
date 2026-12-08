@@ -1,0 +1,38 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Profile - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Profile</h1><p class="muted">Manage your personal details and security.</p></div></div>
+<div class="grid grid-2">
+  <section class="card">
+    <div class="avatar-row"><img class="avatar-lg" src="{{ avatar(current_user) }}" alt="Your profile photo">
+      <form method="post" action="{{ url_for('profile_avatar') }}" enctype="multipart/form-data" data-autosubmit-file>{{ csrf_field() }}
+        <label class="btn btn-outline btn-sm">{{ icon('upload', 16) }} Change photo<input type="file" name="avatar" accept="image/jpeg,image/png" hidden></label><small class="muted block">JPG or PNG, max 5MB</small></form></div>
+    <form method="post" action="{{ url_for('profile_update') }}">{{ csrf_field() }}
+      <label class="field"><span>Full name</span><input type="text" name="name" value="{{ current_user.name }}" maxlength="100" required></label>
+      <label class="field"><span>Username</span><input type="text" value="{{ current_user.username }}" disabled></label>
+      <label class="field"><span>Email</span><input type="email" name="email" value="{{ current_user.email }}" maxlength="100" required></label>
+      <label class="field"><span>Phone</span><input type="tel" name="phone" value="{{ current_user.phone or '' }}" inputmode="numeric" required></label>
+      <button class="btn btn-primary" type="submit">Save changes</button>
+    </form>
+  </section>
+  <div class="stack">
+    {% if current_user.role == 'user' %}
+    <section class="card"><div class="card-head"><h3>Bank details</h3></div>
+      <form method="post" action="{{ url_for('user_bank') }}">{{ csrf_field() }}<input type="hidden" name="next" value="{{ url_for('profile') }}">
+        <label class="field"><span>Bank name</span><select name="bank_name" required><option value="">Select your bank</option>{% for b in banks %}<option {% if current_user.bank_name == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+        <label class="field"><span>Account name</span><input type="text" name="account_name" value="{{ current_user.account_name or '' }}" maxlength="100" required></label>
+        <label class="field"><span>Account number</span><input type="text" name="account_number" value="{{ current_user.account_number or '' }}" pattern="\d{10}" maxlength="10" inputmode="numeric" required></label>
+        <button class="btn btn-primary" type="submit">Save bank details</button></form></section>
+    {% endif %}
+    <section class="card"><div class="card-head"><h3>Change password</h3></div>
+      <form method="post" action="{{ url_for('profile_password') }}">{{ csrf_field() }}
+        <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label class="field"><span>New password</span><input type="password" name="new_password" autocomplete="new-password" minlength="8" required></label>
+        <label class="field"><span>Confirm new password</span><input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn btn-primary" type="submit">Update password</button></form></section>
+    <section class="card"><div class="card-head"><h3>Appearance</h3></div>
+      <p class="muted">Your theme is saved to your account and follows you on every device.</p>
+      <button type="button" class="btn btn-outline js-theme-toggle"><span class="ti-moon">{{ icon('moon', 16) }} Switch to dark mode</span><span class="ti-sun">{{ icon('sun', 16) }} Switch to light mode</span></button></section>
+  </div>
+</div>
+{% endblock %}

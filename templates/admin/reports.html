@@ -1,0 +1,21 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Reports & Revenue - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports &amp; Revenue</h1><p class="muted">Platform profit = task platform fees + withdrawal fees.</p></div>
+  <div class="ph-actions"><a class="btn btn-outline" href="{{ url_for('admin_export', kind='users') }}">{{ icon('download', 16) }} Users CSV</a><a class="btn btn-outline" href="{{ url_for('admin_export', kind='tasks') }}">{{ icon('download', 16) }} Tasks CSV</a><a class="btn btn-outline" href="{{ url_for('admin_export', kind='withdrawals') }}">{{ icon('download', 16) }} Withdrawals CSV</a></div></div>
+<div class="grid grid-3 stats">
+  <div class="stat"><span class="stat-ic green">{{ icon('trending', 20) }}</span><div><small>Platform Profit</small><strong>{{ t.profit|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('percent', 20) }}</span><div><small>Task Platform Fees</small><strong>{{ t.fees|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('wallet', 20) }}</span><div><small>Withdrawal Fees</small><strong>{{ t.wfees|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('credit-card', 20) }}</span><div><small>Total Deposits (approved)</small><strong>{{ t.deposits|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('dollar', 20) }}</span><div><small>Paid to Users (task earnings)</small><strong>{{ t.paid_users|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('gift', 20) }}</span><div><small>Referral Payouts</small><strong>{{ t.referral|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('download', 20) }}</span><div><small>Withdrawn (paid out)</small><strong>{{ t.withdrawn|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('clock', 20) }}</span><div><small>Withdrawals owed</small><strong>{{ t.pending_wd|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('layers', 20) }}</span><div><small>Liabilities (all balances)</small><strong>{{ (t.user_liability + t.adv_liability)|naira }}</strong><em>Earners {{ t.user_liability|naira }} &middot; Advertisers {{ t.adv_liability|naira }}</em></div></div>
+</div>
+<section class="card mt-24"><div class="card-head"><h3>Monthly revenue breakdown</h3></div>
+{% if monthly %}<div class="table-wrap"><table class="table"><thead><tr><th>Month</th><th>Task fees</th><th>Withdrawal fees</th><th>Total</th></tr></thead><tbody>
+  {% for month, m in monthly %}<tr><td>{{ month }}</td><td>{{ m.task|naira }}</td><td>{{ m.wd|naira }}</td><td><b>{{ (m.task + m.wd)|naira }}</b></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ empty('No revenue recorded in the last 6 months.', 'bar-chart') }}{% endif %}</section>
+{% endblock %}

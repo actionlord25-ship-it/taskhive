@@ -1,0 +1,9 @@
+{# expects: t (decorated task), optional done_ids #}
+<article class="task-card">
+  <div class="tc-top"><span class="cat-ic">{{ icon(cat_icon(t.category), 20) }}</span><span class="tc-cat">{{ t.category }}</span>{% if done_ids is defined and t.id in done_ids %}<span class="badge b-approved ml-auto">Submitted</span>{% endif %}</div>
+  <h3 class="tc-title"><a href="{{ url_for('user_task_detail', task_id=t.id) }}">{{ t.title }}</a></h3>
+  <div class="tc-reward"><b>{{ t.reward_per_user|naira }}</b><small>per task</small></div>
+  <div class="progress" role="progressbar" aria-valuenow="{{ t.progress }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ t.progress }}%"></span></div>
+  <div class="tc-meta"><span>{{ t.slots_left }} slot{{ '' if t.slots_left == 1 else 's' }} left</span><span>{{ t.progress }}% filled</span></div>
+  <a class="btn btn-primary btn-block btn-sm" href="{{ url_for('user_task_detail', task_id=t.id) }}">{% if done_ids is defined and t.id in done_ids %}View submission{% else %}Start task{% endif %}</a>
+</article>

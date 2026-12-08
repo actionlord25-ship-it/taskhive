@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} - {{ site.name }}{% endblock %}
+{% block body %}
+{% include 'components/public_nav.html' %}
+<section class="container error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <div class="row-gap mt-24"><a class="btn btn-primary" href="{{ url_for('index') }}">Back to home</a>{% if current_user.is_authenticated %}<a class="btn btn-outline" href="{{ url_for('dashboard') }}">My dashboard</a>{% endif %}</div>
+</section>
+{% include 'components/public_footer.html' %}
+{% endblock %}

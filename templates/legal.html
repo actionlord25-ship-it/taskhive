@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% set titles = {'terms': 'Terms of Service', 'privacy': 'Privacy Policy', 'contact': 'Contact Us'} %}
+{% block title %}{{ titles[page] }} - {{ site.name }}{% endblock %}
+{% block body %}
+{% include 'components/public_nav.html' %}
+<section class="container narrow legal">
+  <h1>{{ titles[page] }}</h1>
+  {% if page == 'terms' %}
+  <p class="muted">Last updated: {{ now_year }}. By creating an account on {{ site.name }} you agree to these terms.</p>
+  <h3>1. The service</h3>
+  <p>{{ site.name }} connects advertisers who need simple online actions (follows, likes, visits, installs, reviews) with earners who complete them and get paid. {{ site.name }} is a marketplace and is not affiliated with Instagram, TikTok, Facebook, YouTube, X, Google or any other platform.</p>
+  <h3>2. Accounts</h3>
+  <p>You must provide accurate information and keep your password secure. One person may hold one account. Accounts found using multiple identities, bots, emulators or VPN abuse may be suspended and balances withheld.</p>
+  <h3>3. Earners</h3>
+  <p>Complete each task exactly as instructed and upload genuine proof. Fake, edited, duplicated or reused screenshots lead to rejection, and repeated abuse leads to a permanent ban. Earnings are credited after proof verification. Withdrawals require a minimum balance of {{ setting('min_withdrawal')|int|naira }} and carry a processing fee of {{ setting('withdrawal_fee')|int|naira }}.</p>
+  <h3>4. Advertisers</h3>
+  <p>Funds are deposited to your advertiser wallet. A platform fee of {{ setting('platform_commission') }}% applies to every campaign. Tasks must be lawful and must not involve adult content, scams, hate speech, or any breach of a third-party platform's rules. Tasks are reviewed before going live and may be rejected, in which case the full amount is refunded.</p>
+  <h3>5. Payments</h3>
+  <p>Card and bank payments are processed by Paystack. {{ site.name }} does not store card details. Bank-transfer deposits are credited after manual verification.</p>
+  <h3>6. Suspension and termination</h3>
+  <p>We may suspend or terminate accounts that breach these terms, attempt fraud, or harm other users. Where an account is closed for fraud, pending balances may be forfeited.</p>
+  <h3>7. Liability</h3>
+  <p>The service is provided "as is". To the extent permitted by law, {{ site.name }} is not liable for indirect losses or for the actions of third-party platforms.</p>
+  <h3>8. Changes</h3>
+  <p>We may update these terms. Continued use of the service means you accept the updated terms.</p>
+  {% elif page == 'privacy' %}
+  <p class="muted">Your privacy matters. This policy explains what we collect and why.</p>
+  <h3>Information we collect</h3>
+  <p>Name, username, email, phone number, bank payout details, profile photo, task proofs you upload, transaction history, and basic technical data (IP address, browser) used for security and fraud prevention.</p>
+  <h3>How we use it</h3>
+  <p>To operate your account, verify task proofs, process deposits and withdrawals, detect fraud and duplicate submissions, send service notifications, and improve the platform.</p>
+  <h3>Sharing</h3>
+  <p>Advertisers can see the proof images and usernames you submit for their own tasks only. We share payment data with Paystack to process deposits. We never sell your personal data.</p>
+  <h3>Security</h3>
+  <p>Passwords are hashed (PBKDF2-SHA256), forms are CSRF-protected, uploads are validated and renamed, and all payment webhooks are signature-verified. No system is perfectly secure, so use a unique password.</p>
+  <h3>Your choices</h3>
+  <p>You can edit your profile and notification preferences in Settings, or request account deletion from Settings. Contact us at <a href="mailto:{{ site.email }}">{{ site.email }}</a> with any privacy question.</p>
+  <h3>Advertising</h3>
+  <p>We may display Google AdSense ads. Google may use cookies to serve ads based on your visits to this and other websites. You can manage ad personalisation in your Google account settings.</p>
+  {% else %}
+  <p class="muted">Questions about tasks, payments or your account? Our team usually replies within 24 hours.</p>
+  <div class="grid grid-2 mt-24">
+    <div class="card"><div class="ci">{{ icon('mail', 22) }}</div><h3>Email</h3><p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p></div>
+    {% if site.whatsapp %}<div class="card"><div class="ci">{{ icon('message', 22) }}</div><h3>WhatsApp</h3><p><a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener noreferrer">Chat with support</a></p></div>{% endif %}
+  </div>
+  <p class="mt-24">When you write to us, include your username and the task or withdrawal ID so we can help faster. We will never ask for your password.</p>
+  {% endif %}
+</section>
+{% include 'components/public_footer.html' %}
+{% endblock %}

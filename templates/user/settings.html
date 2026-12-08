@@ -1,0 +1,33 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Settings - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Settings</h1><p class="muted">Appearance, notifications and account.</p></div></div>
+<div class="grid grid-2">
+  <div class="stack">
+    <section class="card"><div class="card-head"><h3>Theme</h3></div>
+      <p>Current theme: <b id="theme-current">{{ user_theme|title }}</b></p>
+      <p class="muted">Saved to your account, so it applies on every device you log in from.</p>
+      <button type="button" class="btn btn-primary js-theme-toggle"><span class="ti-moon">{{ icon('moon', 16) }} Switch to dark</span><span class="ti-sun">{{ icon('sun', 16) }} Switch to light</span></button></section>
+    <section class="card"><div class="card-head"><h3>Notification preferences</h3></div>
+      <form method="post" action="{{ url_for('settings_notifications') }}">{{ csrf_field() }}
+        <label class="switch-row"><span><b>Task updates</b><small>Proof approvals, rejections and task status</small></span><input type="checkbox" name="notify_tasks" value="1" {% if current_user.notify_tasks %}checked{% endif %}></label>
+        <label class="switch-row"><span><b>Payments</b><small>Deposits, withdrawals and bonuses</small></span><input type="checkbox" name="notify_payouts" value="1" {% if current_user.notify_payouts %}checked{% endif %}></label>
+        <label class="switch-row"><span><b>News &amp; offers</b><small>Product updates and promotions</small></span><input type="checkbox" name="notify_news" value="1" {% if current_user.notify_news %}checked{% endif %}></label>
+        <button class="btn btn-primary mt-12" type="submit">Save preferences</button></form></section>
+  </div>
+  <div class="stack">
+    <section class="card"><div class="card-head"><h3>Change password</h3></div>
+      <form method="post" action="{{ url_for('profile_password') }}">{{ csrf_field() }}<input type="hidden" name="next" value="{{ url_for('user_settings') }}">
+        <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label class="field"><span>New password</span><input type="password" name="new_password" autocomplete="new-password" minlength="8" required></label>
+        <label class="field"><span>Confirm new password</span><input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn btn-primary" type="submit">Update password</button></form></section>
+    <section class="card danger-zone"><div class="card-head"><h3>Delete account</h3></div>
+      {% if current_user.delete_requested %}<div class="notice info">{{ icon('clock', 18) }} Your deletion request is being reviewed by our team.</div>
+      {% else %}<p class="muted">Withdraw any remaining balance first. Our team reviews every deletion request.</p>
+      <form method="post" action="{{ url_for('settings_delete_request') }}" data-confirm="Request permanent deletion of your account?">{{ csrf_field() }}
+        <label class="field"><span>Confirm with your password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn btn-danger" type="submit">Request account deletion</button></form>{% endif %}</section>
+  </div>
+</div>
+{% endblock %}

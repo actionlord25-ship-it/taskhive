@@ -1,0 +1,23 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Advertiser Dashboard - {{ site.name }}{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Welcome, {{ current_user.first_name }}</h1><p class="muted">Your campaigns at a glance.</p></div>
+  <div class="ph-actions"><a class="btn btn-orange" href="{{ url_for('advertiser_post_task') }}">{{ icon('plus', 16) }} Post New Task</a><a class="btn btn-outline" href="{{ url_for('advertiser_wallet') }}">{{ icon('wallet', 16) }} Deposit</a></div></div>
+<div class="grid grid-5 stats">
+  <div class="stat"><span class="stat-ic blue">{{ icon('wallet', 20) }}</span><div><small>Balance</small><strong>{{ current_user.advertiser_balance|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('credit-card', 20) }}</span><div><small>Total Spent</small><strong>{{ spent|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('play', 20) }}</span><div><small>Active Tasks</small><strong>{{ active }}</strong></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('check-circle', 20) }}</span><div><small>Completed Workers</small><strong>{{ workers|int }}</strong></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('users', 20) }}</span><div><small>Reached</small><strong>{{ reached }}</strong></div></div>
+</div>
+<section class="card mt-24"><div class="card-head"><h3>Spend vs results - last 14 days</h3></div>
+  <div class="chart-box"><canvas data-chart="bar" data-source="chart-adv"></canvas></div>
+  <script type="application/json" id="chart-adv">{{ {'labels': chart.labels, 'datasets': [{'label': 'Spend (₦)', 'data': chart.spend, 'yAxisID': 'y'}, {'label': 'Approved results', 'data': chart.results, 'type': 'line', 'yAxisID': 'y1', 'color': '#00C853'}]}|tojson }}</script>
+</section>
+<section class="card mt-24"><div class="card-head"><h3>Recent tasks</h3><a href="{{ url_for('advertiser_tasks') }}">View all</a></div>
+  {% if recent %}<div class="table-wrap"><table class="table"><thead><tr><th>Task</th><th>Progress</th><th>Status</th></tr></thead><tbody>
+    {% for t in recent %}<tr><td>{{ t.title }}<div class="small muted">{{ t.category }}</div></td><td style="min-width:140px"><div class="progress"><span style="width: {{ t.progress }}%"></span></div><small class="muted">{{ t.completed_count }}/{{ t.total_workers_needed }}</small></td><td>{{ badge(t.status, 'Pending Approval' if t.status == 'pending' else None) }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{{ empty('You have not posted a task yet. Fund your wallet and launch your first campaign.', 'layers') }}{% endif %}
+</section>
+{% endblock %}

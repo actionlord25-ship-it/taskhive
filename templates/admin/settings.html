@@ -1,0 +1,76 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Settings - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Settings</h1><p class="muted">Platform rules, payments, site details and ads.</p></div></div>
+<div class="tabs scroll" data-tabs>
+  {% for k, l in [('platform','Platform'),('bank','Bank details'),('paystack','Paystack'),('site','Site'),('categories','Categories'),('adsense','AdSense'),('security','Security')] %}<button type="button" class="tab {% if loop.first %}on{% endif %}" data-tab="{{ k }}">{{ l }}</button>{% endfor %}
+</div>
+
+<section class="card mt-12 pane" data-pane="platform">
+  <form method="post" action="{{ url_for('admin_settings_save') }}">{{ csrf_field() }}<input type="hidden" name="section" value="platform">
+    <div class="grid grid-3 gap-sm">
+      <label class="field"><span>Commission %</span><input type="number" name="platform_commission" value="{{ setting('platform_commission') }}" min="0" max="90" required></label>
+      <label class="field"><span>Withdrawal fee (₦)</span><input type="number" name="withdrawal_fee" value="{{ setting('withdrawal_fee') }}" min="0" required></label>
+      <label class="field"><span>Min withdrawal (₦)</span><input type="number" name="min_withdrawal" value="{{ setting('min_withdrawal') }}" min="100" required></label>
+      <label class="field"><span>Referral bonus (₦)</span><input type="number" name="referral_bonus" value="{{ setting('referral_bonus') }}" min="0" required></label>
+      <label class="field"><span>Referral commission %</span><input type="number" name="referral_commission" value="{{ setting('referral_commission') }}" min="0" max="100" required></label>
+      <label class="field"><span>Check-in bonus (₦)</span><input type="number" name="checkin_bonus" value="{{ setting('checkin_bonus') }}" min="0" required></label>
+      <label class="field"><span>Min task reward (₦)</span><input type="number" name="min_task_reward" value="{{ setting('min_task_reward') }}" min="1" required></label>
+      <label class="field"><span>Max task reward (₦)</span><input type="number" name="max_task_reward" value="{{ setting('max_task_reward') }}" min="1" required></label>
+      <label class="field"><span>Min deposit (₦)</span><input type="number" name="min_deposit" value="{{ setting('min_deposit') }}" min="100" required></label>
+      <label class="field"><span>Min workers per task</span><input type="number" name="min_workers" value="{{ setting('min_workers') }}" min="1" required></label>
+      <label class="field"><span>Max workers per task</span><input type="number" name="max_workers" value="{{ setting('max_workers') }}" min="1" required></label>
+    </div>
+    <label class="switch-row"><span><b>Let advertisers review proofs</b><small>When on, advertisers can approve/reject proofs on their own tasks. Off = admin only.</small></span><input type="checkbox" name="advertiser_review" value="1" {% if setting('advertiser_review') == '1' %}checked{% endif %}></label>
+    <button class="btn btn-primary mt-12" type="submit">Save platform settings</button>
+  </form>
+</section>
+
+<section class="card mt-12 pane" data-pane="bank" hidden>
+  <p class="muted">Shown to advertisers on the deposit page for bank transfers. Leave empty to hide bank transfer.</p>
+  <form method="post" action="{{ url_for('admin_settings_save') }}">{{ csrf_field() }}<input type="hidden" name="section" value="bank">
+    <label class="field"><span>Bank name</span><select name="bank_name"><option value="">Not set</option>{% for b in banks %}<option {% if setting('bank_name') == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Account name</span><input name="account_name" value="{{ setting('account_name') }}" maxlength="100"></label>
+    <label class="field"><span>Account number</span><input name="account_number" value="{{ setting('account_number') }}" pattern="\d{10}" maxlength="10" inputmode="numeric"></label>
+    <button class="btn btn-primary" type="submit">Save bank details</button></form>
+</section>
+
+<section class="card mt-12 pane" data-pane="paystack" hidden>
+  <dl class="bank-list"><div><dt>Secret key</dt><dd><code>{{ paystack_secret }}</code></dd></div><div><dt>Public key</dt><dd><code>{{ paystack_public }}</code></dd></div>
+    <div><dt>Webhook URL</dt><dd><code>{{ webhook_url }}</code> <button class="btn btn-ghost btn-xs" type="button" data-copy="{{ webhook_url }}">{{ icon('copy', 14) }}</button></dd></div></dl>
+  <div class="notice info">{{ icon('lock', 18) }} <span>Keys are read from the <code>.env</code> file and are never stored in the database. Edit <code>PAYSTACK_SECRET_KEY</code> and <code>PAYSTACK_PUBLIC_KEY</code> in <code>.env</code>, then restart the app. Add the webhook URL above in your Paystack dashboard under Settings &rarr; API Keys &amp; Webhooks.</span></div>
+</section>
+
+<section class="card mt-12 pane" data-pane="site" hidden>
+  <form method="post" action="{{ url_for('admin_settings_save') }}">{{ csrf_field() }}<input type="hidden" name="section" value="site">
+    <div class="grid grid-2 gap-sm">
+      <label class="field"><span>Site name</span><input name="site_name" value="{{ setting('site_name') }}" maxlength="50" required></label>
+      <label class="field"><span>Contact email</span><input type="email" name="contact_email" value="{{ setting('contact_email') }}" required></label>
+      <label class="field"><span>Tagline</span><input name="tagline" value="{{ setting('tagline') }}" maxlength="200"></label>
+      <label class="field"><span>WhatsApp (with country code)</span><input name="whatsapp" value="{{ setting('whatsapp') }}" placeholder="2348012345678" inputmode="numeric"></label>
+      <label class="field"><span>Facebook URL</span><input type="url" name="social_facebook" value="{{ setting('social_facebook') }}" placeholder="https://"></label>
+      <label class="field"><span>Instagram URL</span><input type="url" name="social_instagram" value="{{ setting('social_instagram') }}" placeholder="https://"></label>
+      <label class="field"><span>Twitter / X URL</span><input type="url" name="social_twitter" value="{{ setting('social_twitter') }}" placeholder="https://"></label>
+      <label class="field"><span>YouTube URL</span><input type="url" name="social_youtube" value="{{ setting('social_youtube') }}" placeholder="https://"></label>
+    </div><button class="btn btn-primary" type="submit">Save site settings</button></form>
+</section>
+
+<section class="card mt-12 pane" data-pane="categories" hidden>{% include 'admin/_categories.html' %}</section>
+
+<section class="card mt-12 pane" data-pane="adsense" hidden>
+  <div class="notice {% if ad_active %}info{% endif %}">{{ icon('zap', 18) }} <span>Status: <b>{% if ad_active %}Active - ad slots are visible and filling{% else %}Inactive - all 6 ad slots take zero space{% endif %}</b>. Slots stay hidden (display:none, height 0) until a valid <code>ca-pub-</code> Client ID is saved, and re-hide themselves if Google returns no ad, so there is never blank space or layout shift.</span></div>
+  <form method="post" action="{{ url_for('admin_settings_save') }}" class="mt-12">{{ csrf_field() }}<input type="hidden" name="section" value="adsense">
+    <label class="field"><span>ADSENSE_CLIENT_ID</span><input name="adsense_client_id" value="{{ setting('adsense_client_id') }}" placeholder="ca-pub-1234567890123456" maxlength="40"><small>Overrides the value in <code>.env</code> when set. Leave empty to use <code>.env</code> or keep ads off.</small></label>
+    <div class="grid grid-2 gap-sm">{% for n in ad_slot_names %}<label class="field"><span>{{ n|replace('adsense_', '')|replace('_', ' ')|title }} slot ID</span><input name="slot_{{ n }}" value="{{ setting('adsense_slot_' ~ n) }}" inputmode="numeric" maxlength="20" placeholder="Numeric slot ID"></label>{% endfor %}</div>
+    <button class="btn btn-primary" type="submit">Save AdSense settings</button></form>
+</section>
+
+<section class="card mt-12 pane" data-pane="security" hidden>
+  <h3>Change admin password</h3>
+  <form method="post" action="{{ url_for('profile_password') }}">{{ csrf_field() }}<input type="hidden" name="next" value="{{ url_for('admin_settings') }}#security">
+    <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+    <label class="field"><span>New password</span><input type="password" name="new_password" autocomplete="new-password" minlength="8" required></label>
+    <label class="field"><span>Confirm new password</span><input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn btn-primary" type="submit">Update password</button></form>
+</section>
+{% endblock %}

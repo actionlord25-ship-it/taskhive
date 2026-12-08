@@ -1,0 +1,47 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Users - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Users Management</h1><p class="muted">{{ p.total }} account{{ '' if p.total == 1 else 's' }}</p></div><div class="ph-actions"><a class="btn btn-outline" href="{{ url_for('admin_export', kind='users') }}">{{ icon('download', 16) }} Export CSV</a></div></div>
+<form class="card filters" method="get"><label class="field"><span>Search</span><input type="search" name="q" value="{{ q }}" placeholder="Name, username, email or referral code"></label>
+  <label class="field"><span>Role</span><select name="role" data-autosubmit><option value="">All</option>{% for r in ['user','advertiser','admin'] %}<option value="{{ r }}" {% if role == r %}selected{% endif %}>{{ r|title }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Status</span><select name="status" data-autosubmit><option value="">All</option><option value="active" {% if status == 'active' %}selected{% endif %}>Active</option><option value="banned" {% if status == 'banned' %}selected{% endif %}>Banned</option></select></label>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Search</button><a class="btn btn-ghost" href="{{ url_for('admin_users') }}">Reset</a></div></form>
+<section class="card mt-24">
+{% if p.items %}<div class="table-wrap"><table class="table dense"><thead><tr><th>ID</th><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Balance</th><th>Referral</th><th>Referred by</th><th>Theme</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>
+  {% for u in p.items %}<tr>
+    <td>{{ u.id }}</td><td><div class="user-cell"><img src="{{ avatar(u) }}" alt="" width="28" height="28"><span>{{ u.name }}</span></div></td><td>@{{ u.username }}</td><td>{{ u.email }}</td><td>{{ badge(u.role, u.role|title) }}</td>
+    <td>{{ u.balance|naira }}{% if u.role == 'advertiser' or u.advertiser_balance > 0 %}<div class="small muted">Adv: {{ u.advertiser_balance|naira }}</div>{% endif %}</td>
+    <td><code>{{ u.referral_code }}</code></td><td>{{ ('@' ~ refs[u.referred_by]) if u.referred_by in refs else '—' }}</td><td>{{ u.theme_preference }}</td>
+    <td>{% if u.is_banned %}{{ badge('rejected', 'Banned') }}{% else %}{{ badge('active', 'Active') }}{% endif %}{% if u.delete_requested %}<div class="small warn-text">Deletion requested</div>{% endif %}</td><td>{{ u.created_at|dshort }}</td>
+    <td class="actions">
+      <button class="btn btn-ghost btn-xs" type="button" title="View" data-user-view data-url="{{ url_for('admin_user_json', uid=u.id) }}">{{ icon('eye', 14) }}</button>
+      <button class="btn btn-ghost btn-xs" type="button" title="Edit" data-modal-open="edit-user" data-action="{{ url_for('admin_user_edit', uid=u.id) }}" data-fill='{{ {"name": u.name, "email": u.email, "phone": u.phone or "", "role": u.role}|tojson }}'>{{ icon('edit', 14) }}</button>
+      <button class="btn btn-ghost btn-xs" type="button" title="Edit balance" data-modal-open="edit-balance" data-action="{{ url_for('admin_user_balance', uid=u.id) }}" data-fill='{{ {"_who": "@" ~ u.username}|tojson }}'>{{ icon('dollar', 14) }}</button>
+      {% if u.role != 'admin' %}
+        {% if u.is_banned %}<form method="post" action="{{ url_for('admin_user_ban', uid=u.id) }}">{{ csrf_field() }}<input type="hidden" name="action" value="unban"><button class="btn btn-ghost btn-xs" title="Unban">{{ icon('check-circle', 14) }}</button></form>
+        {% else %}<button class="btn btn-ghost btn-xs" type="button" title="Ban" data-modal-open="ban-user" data-action="{{ url_for('admin_user_ban', uid=u.id) }}" data-fill='{{ {"_who": "@" ~ u.username}|tojson }}'>{{ icon('ban', 14) }}</button>{% endif %}
+        <form method="post" action="{{ url_for('admin_user_impersonate', uid=u.id) }}" data-confirm="Log in as @{{ u.username }}?">{{ csrf_field() }}<button class="btn btn-ghost btn-xs" title="Login as user">{{ icon('key', 14) }}</button></form>
+        <form method="post" action="{{ url_for('admin_user_delete', uid=u.id) }}" data-confirm="Delete @{{ u.username }} permanently? This cannot be undone.">{{ csrf_field() }}<button class="btn btn-ghost btn-xs neg" title="Delete">{{ icon('trash', 14) }}</button></form>
+      {% endif %}
+    </td></tr>{% endfor %}
+</tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No users match your search.', 'users') }}{% endif %}
+</section>
+
+<div class="modal" id="user-view" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>User details</h3><dl class="bank-list" id="user-view-body"><p class="muted">Loading…</p></dl></div></div>
+<div class="modal" id="edit-user" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Edit user</h3>
+  <form method="post">{{ csrf_field() }}
+    <label class="field"><span>Full name</span><input name="name" maxlength="100" required></label>
+    <label class="field"><span>Email</span><input type="email" name="email" maxlength="100" required></label>
+    <label class="field"><span>Phone</span><input name="phone" inputmode="numeric" required></label>
+    <label class="field"><span>Role</span><select name="role"><option value="user">Earner</option><option value="advertiser">Advertiser</option><option value="admin" disabled>Admin (locked)</option></select></label>
+    <button class="btn btn-primary btn-block" type="submit">Save</button></form></div></div>
+<div class="modal" id="edit-balance" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Edit balance <span class="muted" data-bind="_who"></span></h3>
+  <form method="post">{{ csrf_field() }}
+    <label class="field"><span>Wallet</span><select name="field"><option value="balance">Earner balance</option><option value="advertiser_balance">Advertiser balance</option></select></label>
+    <label class="field"><span>Operation</span><select name="mode"><option value="add">Add</option><option value="subtract">Subtract</option><option value="set">Set to exact amount</option></select></label>
+    <label class="field"><span>Amount (₦)</span><input type="number" name="amount" min="0" step="0.01" required></label>
+    <label class="field"><span>Reason (logged)</span><input name="reason" maxlength="200" required></label>
+    <button class="btn btn-primary btn-block" type="submit">Apply change</button></form></div></div>
+<div class="modal" id="ban-user" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Ban user <span class="muted" data-bind="_who"></span></h3>
+  <form method="post">{{ csrf_field() }}<input type="hidden" name="action" value="ban"><label class="field"><span>Reason (shown to the user on login)</span><input name="reason" maxlength="255" required></label><button class="btn btn-danger btn-block" type="submit">Ban account</button></form></div></div>
+{% endblock %}

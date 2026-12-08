@@ -1,0 +1,48 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}{{ task.title }} - {{ site.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('user_browse') if current_user.role == 'user' else url_for('dashboard') }}">&larr; Back</a>
+<div class="grid grid-detail mt-12">
+  <div>
+    <section class="card">
+      <div class="tc-top"><span class="cat-ic">{{ icon(cat_icon(task.category), 20) }}</span><span class="tc-cat">{{ task.category }}</span>{{ badge(task.status) }}</div>
+      <h1 class="task-h">{{ task.title }}</h1>
+      <h4>Description</h4><p class="prewrap">{{ task.description }}</p>
+      <h4>Instructions</h4>
+      <ol class="instr">{% for line in task.instructions|lines %}<li>{{ line }}</li>{% endfor %}</ol>
+      <h4>Task link</h4>
+      <div class="linkbox"><input type="text" readonly value="{{ task.task_link }}" aria-label="Task link"><button class="btn btn-ghost btn-sm" type="button" data-copy="{{ task.task_link }}">{{ icon('copy', 16) }} Copy</button><a class="btn btn-primary btn-sm" href="{{ task.task_link }}" target="_blank" rel="noopener noreferrer nofollow">{{ icon('external', 16) }} Open</a></div>
+      {% if task.example_proof_image %}<h4>Example proof</h4><img class="example" src="{{ url_for('static', filename=task.example_proof_image) }}" alt="Example of an accepted proof" data-lightbox>{% endif %}
+      <div class="warn">{{ icon('alert', 18) }}<div><b>No fake proof.</b> Every screenshot is checked. Edited, reused or duplicate images are rejected and repeat offenders are banned.</div></div>
+    </section>
+    {% set slot_name = 'adsense_task_detail' %}{% include 'components/adsense_slot.html' %}
+  </div>
+  <aside>
+    <section class="card sticky">
+      <div class="reward-big">{{ task.reward_per_user|naira }}<small>reward per task</small></div>
+      <div class="progress"><span style="width: {{ task.progress }}%"></span></div>
+      <div class="tc-meta"><span>{{ task.slots_left }} slots left</span><span>{{ task.completed_count }}/{{ task.total_workers_needed }} done</span></div>
+      <hr>
+      {% if current_user.role == 'user' %}
+        {% if can_submit %}
+        <h3>Submit your proof</h3>
+        <form method="post" action="{{ url_for('user_task_submit', task_id=task.id) }}" enctype="multipart/form-data" data-submit-once>
+          {{ csrf_field() }}
+          <label class="field"><span>Username used</span><input type="text" name="username_used" maxlength="100" placeholder="Your handle on {{ task.category }}" required></label>
+          <div class="field"><span>Upload proof (JPG/PNG, max 5MB)</span>
+            <label class="dropzone" data-dropzone><input type="file" name="proof" accept="image/jpeg,image/png" required hidden>
+              <div class="dz-empty">{{ icon('upload', 28) }}<b>Drag &amp; drop a screenshot</b><small>or tap to choose a file</small></div>
+              <img class="dz-preview" alt="Proof preview" hidden></label></div>
+          <label class="check"><input type="checkbox" name="confirm" value="1" required> <span>I confirm I completed this task and this proof is genuine.</span></label>
+          <button class="btn btn-orange btn-block mt-12" type="submit">Submit proof</button>
+        </form>
+        {% elif blocked %}<div class="notice info">{{ icon('check-circle', 18) }} You have already submitted proof for this task.</div>
+        {% elif task.status != 'active' %}<div class="notice">{{ icon('pause', 18) }} This task is not accepting submissions right now.</div>
+        {% else %}<div class="notice">{{ icon('x-circle', 18) }} All slots for this task have been taken.</div>{% endif %}
+        {% if my_proofs %}<h4 class="mt-24">Your submissions</h4>
+          {% for s in my_proofs %}<div class="mini-row"><span>{{ s.submitted_at|dt }}</span>{{ badge(s.status) }}</div>{% if s.status == 'rejected' and s.rejection_reason %}<p class="small neg">Reason: {{ s.rejection_reason }}</p>{% endif %}{% endfor %}{% endif %}
+      {% else %}<div class="notice info">{{ icon('eye', 18) }} You are viewing this task as {{ current_user.role }}. Only earner accounts can submit proofs.</div>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

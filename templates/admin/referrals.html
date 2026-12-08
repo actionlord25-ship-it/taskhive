@@ -1,0 +1,16 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Referral Logs - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Referral Logs</h1><p class="muted">Every referral relationship on the platform.</p></div></div>
+<div class="grid grid-4 stats">
+  <div class="stat"><span class="stat-ic blue">{{ icon('users', 20) }}</span><div><small>Total Referrals</small><strong>{{ summary.total }}</strong></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('check-circle', 20) }}</span><div><small>Active (first task done)</small><strong>{{ summary.active }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('gift', 20) }}</span><div><small>Bonuses Paid</small><strong>{{ summary.bonus|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('percent', 20) }}</span><div><small>Commissions Paid</small><strong>{{ summary.commission|naira }}</strong></div></div>
+</div>
+<section class="card mt-24">
+{% if p.items %}<div class="table-wrap"><table class="table dense"><thead><tr><th>ID</th><th>Referrer</th><th>Referred user</th><th>Joined</th><th>Bonus</th><th>Lifetime commission</th></tr></thead><tbody>
+  {% for r in p.items %}<tr><td>{{ r.id }}</td><td>@{{ r.referrer.username }}</td><td>@{{ r.referred.username }}</td><td>{{ r.created_at|dt }}</td><td>{% if r.bonus_paid %}{{ badge('paid', 'Paid ' ~ (r.bonus_amount|naira)) }}{% else %}{{ badge('pending', 'Awaiting first task') }}{% endif %}</td><td>{{ r.lifetime_earnings|naira }}</td></tr>{% endfor %}
+</tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No referrals yet.', 'gift') }}{% endif %}
+</section>
+{% endblock %}

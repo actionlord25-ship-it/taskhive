@@ -1,0 +1,12 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Leaderboard - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Leaderboard</h1><p class="muted">Top earners from completed tasks.</p></div></div>
+<div class="tabs">{% for key, label in [('today','Today'),('week','This Week'),('all','All Time')] %}<a class="tab {% if period == key %}on{% endif %}" href="{{ qurl(period=key) }}">{{ label }}</a>{% endfor %}</div>
+<section class="card mt-12">
+  {% if rows %}<div class="table-wrap"><table class="table"><thead><tr><th>Rank</th><th>Earner</th><th>Earnings</th><th>Tasks</th></tr></thead><tbody>
+    {% for r in rows %}<tr class="{% if r.id == current_user.id %}me{% endif %}"><td><span class="rank r{{ loop.index if loop.index < 4 else 0 }}">{{ loop.index }}</span></td>
+      <td><div class="user-cell"><img src="{{ avatar(r) }}" alt="" width="32" height="32"><span>{{ r.name }} <small class="muted">@{{ r.username }}</small></span></div></td><td class="pos"><b>{{ r.earn|naira }}</b></td><td>{{ r.tasks }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{{ empty('No earnings recorded for this period yet. Be the first on the board!', 'trophy') }}{% endif %}
+</section>
+{% endblock %}

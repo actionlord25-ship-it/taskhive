@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block body %}
+{% include 'components/public_nav.html' %}
+{% set slot_name = 'adsense_top_banner' %}{% include 'components/adsense_slot.html' %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="pill-tag">{{ icon('zap', 14) }} Instant payouts to your bank</span>
+      <h1>Turn Your Spare Time Into Daily Income</h1>
+      <p class="lead">Join 10,000+ Nigerians earning on {{ site.name }}. Follow, like, subscribe, review &mdash; finish simple tasks and get paid straight to your bank account.</p>
+      <div class="row-gap">
+        <a class="btn btn-orange btn-lg" href="{{ url_for('register') }}">Start Earning</a>
+        <a class="btn btn-outline btn-lg" href="{{ url_for('register', role='advertiser') }}">Post a Task</a>
+      </div>
+      <ul class="trust">
+        <li>{{ icon('lock', 18) }} Paystack Secured</li>
+        <li>{{ icon('shield', 18) }} 100% Secure</li>
+        <li>{{ icon('zap', 18) }} Instant Payout</li>
+      </ul>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="mock">
+        <div class="mock-bar"><i></i><i></i><i></i><span>app.taskhive.com/dashboard</span></div>
+        <div class="mock-body">
+          <div class="mock-side"><b></b><b class="on"></b><b></b><b></b><b></b></div>
+          <div class="mock-main">
+            <div class="mock-cards">
+              <div class="mc mc-blue"><small>Available balance</small><strong>₦24,850</strong></div>
+              <div class="mc"><small>Tasks completed</small><strong>186</strong></div>
+            </div>
+            <div class="mock-chart"><span style="height:35%"></span><span style="height:55%"></span><span style="height:42%"></span><span style="height:70%"></span><span style="height:58%"></span><span style="height:88%"></span><span style="height:76%"></span></div>
+            <div class="mock-row"><span class="cat-ic sm">{{ icon('instagram', 14) }}</span><em>Follow our Instagram page</em><b>₦60</b></div>
+            <div class="mock-row"><span class="cat-ic sm">{{ icon('youtube', 14) }}</span><em>Subscribe &amp; like video</em><b>₦100</b></div>
+            <div class="mock-row"><span class="cat-ic sm">{{ icon('star', 14) }}</span><em>Leave a Google review</em><b>₦150</b></div>
+          </div>
+        </div>
+        <div class="float-card f1">{{ icon('check-circle', 18) }} Proof approved <b>+₦100</b></div>
+        <div class="float-card f2">{{ icon('wallet', 18) }} Withdrawal sent <b>₦5,000</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-bar">
+  <div class="container stats-grid">
+    <div><strong data-count="{{ stats.users }}">0</strong><span>Total Users</span></div>
+    <div><strong data-count="{{ stats.paid }}" data-prefix="₦">₦0</strong><span>Total Paid Out</span></div>
+    <div><strong data-count="{{ stats.completed }}">0</strong><span>Tasks Completed</span></div>
+    <div><strong data-count="{{ stats.active }}">0</strong><span>Active Tasks</span></div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head"><h2>How {{ site.name }} works</h2><p class="muted">Two sides, one simple loop. Pick yours.</p></div>
+    <div class="grid grid-2 gap-lg">
+      <div class="card how-card">
+        <h3>{{ icon('wallet', 22) }} For Earners</h3>
+        <ol class="steps">
+          <li><b>Create a free account</b><span>Sign up in a minute and add your bank details.</span></li>
+          <li><b>Complete simple tasks</b><span>Pick a task, follow the steps and upload a screenshot as proof.</span></li>
+          <li><b>Get paid</b><span>Approved proofs are credited instantly. Withdraw to your bank from {{ setting('min_withdrawal')|int|naira }}.</span></li>
+        </ol>
+        <a class="btn btn-primary" href="{{ url_for('register') }}">Start earning</a>
+      </div>
+      <div class="card how-card">
+        <h3>{{ icon('target', 22) }} For Advertisers</h3>
+        <ol class="steps">
+          <li><b>Fund your wallet</b><span>Pay instantly with Paystack or by bank transfer.</span></li>
+          <li><b>Post your task</b><span>Set the reward and how many people you need. Admin approves it fast.</span></li>
+          <li><b>Watch results come in</b><span>Real people complete your task and every proof is verified before payment.</span></li>
+        </ol>
+        <a class="btn btn-outline" href="{{ url_for('register', role='advertiser') }}">Post a task</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="marketplace">
+  <div class="container">
+    <div class="section-head split"><div><h2>Latest tasks</h2><p class="muted">Fresh tasks from advertisers, ready to complete right now.</p></div><a class="btn btn-ghost" href="{{ url_for('marketplace') }}">View all tasks {{ icon('chevron-right', 16) }}</a></div>
+    {% if tasks %}
+      <div class="grid grid-4">{% for t in tasks %}{% include 'components/task_card.html' %}{% endfor %}</div>
+    {% else %}{{ empty('New tasks are added daily. Create an account to be notified when they go live.', 'layers') }}{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Task categories</h2><p class="muted">Whatever platform you already use, there is a task for it.</p></div>
+    <div class="grid grid-4 cat-grid">
+      {% for c in cats %}
+        <a class="cat-tile" href="{{ url_for('marketplace', category=c.name) }}"><span class="cat-ic lg">{{ icon(c.icon or 'tag', 26) }}</span><b>{{ c.name }}</b><small>{{ c.description }}</small></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if ticker %}
+<section class="ticker-wrap" aria-label="Recent withdrawals">
+  <div class="ticker"><div class="ticker-track">
+    {% for _ in range(2) %}{% for w in ticker %}<span class="tick">{{ icon('check-circle', 16) }} <b>{{ w.user.first_name }}</b> just withdrew <b>{{ w.net_amount|naira }}</b></span>{% endfor %}{% endfor %}
+  </div></div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>People earning with {{ site.name }}</h2></div>
+    <div class="grid grid-3">
+      <figure class="card quote"><blockquote>I do two or three tasks on my break at school and my withdrawal hits my account the same day. It pays for my data and transport every week.</blockquote><figcaption><img src="{{ avatar({'name': 'Adaeze Okonkwo'}) }}" alt="" width="40" height="40"><div><b>Adaeze O.</b><small>University student, Enugu</small></div></figcaption></figure>
+      <figure class="card quote"><blockquote>As a small business owner, I posted a follow-and-like task and had my first 200 real followers in two days. The proof checks are what make it trustworthy.</blockquote><figcaption><img src="{{ avatar({'name': 'Tunde Bakare'}) }}" alt="" width="40" height="40"><div><b>Tunde B.</b><small>Fashion brand owner, Lagos</small></div></figcaption></figure>
+      <figure class="card quote"><blockquote>The referral bonus and daily check-in add up. I share my link in my WhatsApp groups and earn on every task my referrals finish.</blockquote><figcaption><img src="{{ avatar({'name': 'Fatima Sani'}) }}" alt="" width="40" height="40"><div><b>Fatima S.</b><small>Freelancer, Kaduna</small></div></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="pricing">
+  <div class="container">
+    <div class="section-head"><h2>Simple, transparent pricing</h2><p class="muted">No monthly fees. You only pay when work gets done.</p></div>
+    <div class="grid grid-2 gap-lg price-grid">
+      <div class="card price">
+        <h3>Earners</h3><div class="price-tag">Free<small> to join</small></div>
+        <ul class="ticks">
+          <li>{{ icon('check', 16) }} Unlimited tasks every day</li>
+          <li>{{ icon('check', 16) }} Withdraw from {{ setting('min_withdrawal')|int|naira }}</li>
+          <li>{{ icon('check', 16) }} Flat withdrawal fee of {{ setting('withdrawal_fee')|int|naira }}</li>
+          <li>{{ icon('check', 16) }} {{ setting('referral_bonus')|int|naira }} bonus + {{ setting('referral_commission') }}% lifetime commission per referral</li>
+          <li>{{ icon('check', 16) }} {{ setting('checkin_bonus')|int|naira }} daily check-in bonus</li>
+        </ul>
+        <a class="btn btn-primary btn-block" href="{{ url_for('register') }}">Create earner account</a>
+      </div>
+      <div class="card price featured">
+        <span class="ribbon">Advertisers</span>
+        <h3>Advertisers</h3><div class="price-tag">{{ setting('platform_commission') }}%<small> platform fee</small></div>
+        <ul class="ticks">
+          <li>{{ icon('check', 16) }} Rewards from {{ setting('min_task_reward')|int|naira }} to {{ setting('max_task_reward')|int|naira }} per task</li>
+          <li>{{ icon('check', 16) }} {{ setting('min_workers') }} to {{ setting('max_workers')|int|string }} workers per campaign</li>
+          <li>{{ icon('check', 16) }} Every proof verified before payment</li>
+          <li>{{ icon('check', 16) }} Instant Paystack deposits</li>
+          <li>{{ icon('check', 16) }} Full refund if a task is rejected</li>
+        </ul>
+        <div class="fee-example">Example: 100 workers &times; ₦50 = ₦5,000 + {{ setting('platform_commission') }}% fee = <b>{{ (5000 + 5000 * setting('platform_commission')|int / 100)|naira }}</b></div>
+        <a class="btn btn-orange btn-block" href="{{ url_for('register', role='advertiser') }}">Create advertiser account</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="container narrow">
+    <div class="section-head"><h2>Frequently asked questions</h2></div>
+    <div class="faq">
+      <details><summary>How do I get paid?</summary><p>Once an admin verifies your proof, the reward is added to your balance immediately. Request a withdrawal from your wallet and the money is sent to the bank account on your profile.</p></details>
+      <details><summary>What is the minimum withdrawal?</summary><p>The minimum is {{ setting('min_withdrawal')|int|naira }}, with a flat processing fee of {{ setting('withdrawal_fee')|int|naira }} per withdrawal.</p></details>
+      <details><summary>How long does proof verification take?</summary><p>Most proofs are reviewed within a few hours. Proofs flagged by our fraud checks (for example a reused screenshot) are reviewed manually and may take longer.</p></details>
+      <details><summary>Why was my proof rejected?</summary><p>Common reasons are screenshots that do not show the completed action, a wrong username, edited images, or an image that was already submitted. The rejection reason is shown on your Submissions page and you can try again with a correct proof.</p></details>
+      <details><summary>Can I have more than one account?</summary><p>No. Duplicate accounts are banned and their balances can be withheld.</p></details>
+      <details><summary>How do advertisers add funds?</summary><p>Advertisers can pay instantly with Paystack (card, bank, USSD or transfer) and the wallet is credited automatically, or send a bank transfer and upload proof for manual verification.</p></details>
+      <details><summary>What does the {{ setting('platform_commission') }}% fee cover?</summary><p>It covers proof verification, fraud detection, payments and support. The fee is shown before you post, so there are no surprises.</p></details>
+      <details><summary>Is {{ site.name }} free to join?</summary><p>Yes. Creating an account is free for both earners and advertisers.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-in">
+    <div><h2>Ready to start earning?</h2><p>Create your free account and complete your first task today.</p></div>
+    <a class="btn btn-orange btn-lg" href="{{ url_for('register') }}">Get Started Free</a>
+  </div>
+</section>
+{% include 'components/public_footer.html' %}
+{% endblock %}

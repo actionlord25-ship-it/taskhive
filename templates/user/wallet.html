@@ -1,0 +1,49 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Wallet - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Wallet &amp; Earnings</h1><p class="muted">Withdraw from {{ minw|naira }}. Fee: {{ fee|naira }} per withdrawal.</p></div>
+  <div class="ph-actions"><button class="btn btn-orange" type="button" data-modal-open="withdraw-modal" id="withdraw-btn">{{ icon('wallet', 16) }} Withdraw</button></div></div>
+<div class="grid grid-4 stats">
+  <div class="stat"><span class="stat-ic blue">{{ icon('wallet', 20) }}</span><div><small>Available Balance</small><strong>{{ current_user.balance|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('trending', 20) }}</span><div><small>Total Earned</small><strong>{{ current_user.total_earned|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('download', 20) }}</span><div><small>Total Withdrawn</small><strong>{{ withdrawn|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('clock', 20) }}</span><div><small>Pending Withdrawal</small><strong>{{ pending_wd|naira }}</strong></div></div>
+</div>
+{% set slot_name = 'adsense_wallet' %}{% include 'components/adsense_slot.html' %}
+<div class="grid grid-main mt-24">
+  <section class="card"><div class="card-head"><h3>Transaction history</h3></div>
+    {% if p.items %}<div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      {% for t in p.items %}<tr><td>{{ t.created_at|dt }}</td><td>{{ tx_label(t.type) }}{% if t.description %}<div class="small muted">{{ t.description }}</div>{% endif %}</td>
+        <td class="{{ 'pos' if t.is_credit else 'neg' }}">{{ '+' if t.is_credit else '-' }}{{ t.amount|naira }}</td>
+        <td>{% if wd_status.get(t.reference) %}{{ badge(wd_status[t.reference]) }}{% else %}{{ badge('completed', 'Completed') }}{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No transactions yet.', 'wallet') }}{% endif %}
+  </section>
+  <section class="card" id="bank"><div class="card-head"><h3>Bank details</h3></div>
+    <form method="post" action="{{ url_for('user_bank') }}">{{ csrf_field() }}<input type="hidden" name="next" value="{{ url_for('user_wallet') }}">
+      <label class="field"><span>Bank name</span><select name="bank_name" required><option value="">Select your bank</option>{% for b in banks %}<option {% if current_user.bank_name == b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+      <label class="field"><span>Account name</span><input type="text" name="account_name" value="{{ current_user.account_name or '' }}" maxlength="100" required></label>
+      <label class="field"><span>Account number</span><input type="text" name="account_number" value="{{ current_user.account_number or '' }}" pattern="\d{10}" maxlength="10" inputmode="numeric" required><small>Exactly 10 digits</small></label>
+      <button class="btn btn-primary btn-block" type="submit">Save bank details</button>
+    </form>
+  </section>
+</div>
+{% if wds %}<section class="card mt-24"><div class="card-head"><h3>Withdrawal requests</h3></div><div class="table-wrap"><table class="table"><thead><tr><th>Requested</th><th>Amount</th><th>Fee</th><th>You receive</th><th>Bank</th><th>Status</th></tr></thead><tbody>
+  {% for w in wds %}<tr><td>{{ w.created_at|dt }}</td><td>{{ w.amount|naira }}</td><td>{{ w.fee|naira }}</td><td><b>{{ w.net_amount|naira }}</b></td><td>{{ w.bank_name }} ****{{ w.account_number[-4:] }}</td><td>{{ badge(w.status) }}{% if w.status == 'rejected' and w.rejection_reason %}<div class="small neg">{{ w.rejection_reason }}</div>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}
+
+<div class="modal" id="withdraw-modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wd-title">
+  <button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button>
+  <h3 id="wd-title">Withdraw funds</h3>
+  {% if current_user.has_bank %}
+  <form method="post" action="{{ url_for('user_withdraw') }}" data-withdraw data-fee="{{ fee }}" data-min="{{ minw }}" data-balance="{{ current_user.balance|int }}" data-submit-once>
+    {{ csrf_field() }}
+    <div class="bank-card">{{ icon('credit-card', 20) }}<div><b>{{ current_user.bank_name }}</b><span>{{ current_user.account_name }} &middot; {{ current_user.account_number }}</span></div></div>
+    <label class="field"><span>Amount (₦)</span><input type="number" name="amount" min="{{ minw }}" max="{{ current_user.balance|int }}" step="1" inputmode="numeric" placeholder="Min {{ minw }}" required><small>Available: {{ current_user.balance|naira }}</small></label>
+    <dl class="summary"><div><dt>Withdrawal fee</dt><dd>{{ fee|naira }}</dd></div><div><dt>You will receive</dt><dd id="wd-net">₦0</dd></div></dl>
+    <p class="small neg" id="wd-error" hidden></p>
+    <button class="btn btn-orange btn-block" type="submit">Confirm withdrawal</button>
+  </form>
+  {% else %}<div class="notice">{{ icon('alert', 18) }} Add your bank details first so we know where to send your money.</div>
+  <a class="btn btn-primary btn-block mt-12" href="#bank" data-modal-close>Add bank details</a>{% endif %}
+</div></div>
+{% endblock %}

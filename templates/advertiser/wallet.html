@@ -1,0 +1,36 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Wallet & Deposit - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Wallet &amp; Deposit</h1><p class="muted">Fund your wallet to launch tasks.</p></div></div>
+{% if need %}<div class="notice mb-16">{{ icon('alert', 18) }} You need <b>{{ need|naira }}</b> to post that task. Your balance is {{ current_user.advertiser_balance|naira }}.</div>{% endif %}
+<div class="grid grid-3 stats"><div class="stat"><span class="stat-ic blue">{{ icon('wallet', 20) }}</span><div><small>Current Balance</small><strong>{{ current_user.advertiser_balance|naira }}</strong></div></div></div>
+<div class="grid grid-2 mt-24">
+  <section class="card"><div class="card-head"><h3>{{ icon('zap', 18) }} Pay now with Paystack</h3><span class="badge b-active">Instant</span></div>
+    <p class="muted">Card, bank, USSD or transfer. Your wallet is credited automatically.</p>
+    <form method="post" action="{{ url_for('paystack_initiate') }}" data-paystack-form>{{ csrf_field() }}
+      <label class="field"><span>Amount (₦, min {{ min_deposit }})</span><input type="number" name="amount" min="{{ min_deposit }}" step="1" inputmode="numeric" placeholder="e.g. 5000" required value="{{ need or '' }}"></label>
+      <button class="btn btn-orange btn-block" type="submit" {% if not paystack_ready %}disabled{% endif %}>Pay with Paystack</button>
+      {% if not paystack_ready %}<small class="neg">Online payment is not configured yet. Use bank transfer.</small>{% endif %}</form></section>
+  <section class="card"><div class="card-head"><h3>{{ icon('credit-card', 18) }} Bank transfer</h3><span class="badge b-pending">Manual review</span></div>
+    {% if bank.number %}
+    <dl class="bank-list">
+      <div><dt>Bank</dt><dd>{{ bank.bank }}</dd></div>
+      <div><dt>Account name</dt><dd>{{ bank.name }}</dd></div>
+      <div><dt>Account number</dt><dd><b>{{ bank.number }}</b> <button class="btn btn-ghost btn-xs" type="button" data-copy="{{ bank.number }}">{{ icon('copy', 14) }}</button></dd></div>
+      <div><dt>Remark / narration</dt><dd><b>TASK-{{ current_user.id }}</b> <button class="btn btn-ghost btn-xs" type="button" data-copy="TASK-{{ current_user.id }}">{{ icon('copy', 14) }}</button></dd></div>
+    </dl>
+    <form method="post" action="{{ url_for('advertiser_deposit_bank') }}" enctype="multipart/form-data" data-submit-once>{{ csrf_field() }}
+      <label class="field"><span>Amount transferred (₦)</span><input type="number" name="amount" min="{{ min_deposit }}" step="1" inputmode="numeric" required></label>
+      <div class="field"><span>Upload payment proof</span><label class="dropzone" data-dropzone><input type="file" name="proof" accept="image/jpeg,image/png" required hidden><div class="dz-empty">{{ icon('upload', 28) }}<b>Upload transfer receipt</b><small>JPG or PNG, max 5MB</small></div><img class="dz-preview" alt="Receipt preview" hidden></label></div>
+      <button class="btn btn-primary btn-block" type="submit">Submit transfer proof</button></form>
+    {% else %}<div class="notice">{{ icon('alert', 18) }} Bank transfer is not available right now. Please pay with Paystack.</div>{% endif %}
+  </section>
+</div>
+{% if deposits %}<section class="card mt-24"><div class="card-head"><h3>Recent deposits</h3></div><div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Reference</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+  {% for d in deposits %}<tr><td>{{ d.created_at|dt }}</td><td><code>{{ d.reference }}</code></td><td>{{ 'Paystack' if d.method == 'paystack_auto' else 'Bank transfer' }}</td><td>{{ d.amount|naira }}</td><td>{{ badge(d.status) }}{% if d.rejection_reason %}<div class="small neg">{{ d.rejection_reason }}</div>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}
+<section class="card mt-24"><div class="card-head"><h3>Transaction history</h3></div>
+  {% if p.items %}<div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Details</th></tr></thead><tbody>
+    {% for t in p.items %}<tr><td>{{ t.created_at|dt }}</td><td>{{ tx_label(t.type) }}</td><td class="{{ 'pos' if t.is_credit else 'neg' }}">{{ '+' if t.is_credit else '-' }}{{ t.amount|naira }}</td><td class="small muted">{{ t.description }}</td></tr>{% endfor %}
+  </tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No transactions yet.', 'wallet') }}{% endif %}</section>
+{% endblock %}

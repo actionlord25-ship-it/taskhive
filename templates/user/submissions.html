@@ -1,0 +1,20 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}My Submissions - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Submissions</h1><p class="muted">Track every proof you have submitted.</p></div></div>
+<div class="tabs">
+  {% for key, label in [('pending','Pending'),('approved','Approved'),('rejected','Rejected'),('flagged','Flagged')] %}
+    <a class="tab t-{{ key }} {% if tab == key %}on{% endif %}" href="{{ qurl(status=key) }}">{{ label }} <span class="count">{{ counts.get(key, 0) }}</span></a>
+  {% endfor %}
+</div>
+<section class="card mt-12">
+  {% if p.items %}
+  <div class="table-wrap"><table class="table"><thead><tr><th>Task</th><th>Date</th><th>Reward</th><th>Status</th><th>Proof</th></tr></thead><tbody>
+    {% for s in p.items %}<tr>
+      <td><a href="{{ url_for('user_task_detail', task_id=s.task_id) }}">{{ s.task.title }}</a>{% if s.status == 'rejected' and s.rejection_reason %}<div class="small neg">Reason: {{ s.rejection_reason }}</div>{% endif %}{% if s.status == 'flagged' %}<div class="small warn-text">Under manual review</div>{% endif %}</td>
+      <td>{{ s.submitted_at|dt }}</td><td class="{{ 'pos' if s.status == 'approved' else '' }}">{{ s.task.reward_per_user|naira }}</td><td>{{ badge(s.status) }}</td>
+      <td><img class="thumb" src="{{ url_for('static', filename=s.proof_image) }}" alt="Proof" data-lightbox loading="lazy"></td></tr>{% endfor %}
+  </tbody></table></div>{{ pager(p) }}
+  {% else %}{{ empty('No ' ~ tab ~ ' submissions.', 'inbox') }}{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+<header class="pub-nav">
+  <div class="container pub-nav-in">
+    {% include 'components/logo.html' %}
+    <button class="icon-btn nav-burger" type="button" data-nav-toggle aria-label="Open menu">{{ icon('menu', 22) }}</button>
+    <nav class="pub-links" id="pub-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('index') }}#how">How It Works</a>
+      <a href="{{ url_for('marketplace') }}">Marketplace</a>
+      <a href="{{ url_for('index') }}#pricing">Pricing</a>
+      <a href="{{ url_for('index') }}#faq">FAQs</a>
+      <span class="pub-cta">
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-orange btn-sm" href="{{ url_for('dashboard') }}">My Dashboard</a>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('login') }}">Login</a>
+          <a class="btn btn-orange btn-sm" href="{{ url_for('register') }}">Get Started</a>
+        {% endif %}
+      </span>
+    </nav>
+  </div>
+</header>

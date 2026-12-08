@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block body %}
+{% if impersonating %}
+<div class="imp-banner">
+  <span>{{ icon('eye', 16) }} You are viewing {{ site.name }} as <b>@{{ current_user.username }}</b></span>
+  <form method="post" action="{{ url_for('stop_impersonation') }}">{{ csrf_field() }}<button class="btn btn-orange btn-sm" type="submit">Return to admin</button></form>
+</div>
+{% endif %}
+<div class="app-shell" id="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+    <div class="sb-head">{% include 'components/logo.html' %}</div>
+    <nav class="sb-nav">
+      {% for ep, label, ic in nav_items %}
+        <a class="sb-link {% if request.endpoint == ep %}active{% endif %}" href="{{ url_for(ep) }}" title="{{ label }}">{{ icon(ic, 18) }}<span>{{ label }}</span></a>
+      {% endfor %}
+    </nav>
+    <div class="sb-foot">
+      {% if current_user.role == 'user' %}{% set slot_name = 'adsense_sidebar' %}{% include 'components/adsense_slot.html' %}{% endif %}
+      <form method="post" action="{{ url_for('logout') }}">{{ csrf_field() }}
+        <button class="sb-link sb-logout" type="submit">{{ icon('logout', 18) }}<span>Logout</span></button>
+      </form>
+    </div>
+  </aside>
+  <div class="sb-overlay" data-sidebar-close></div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="icon-btn" type="button" data-sidebar-toggle aria-label="Toggle sidebar">{{ icon('menu', 22) }}</button>
+      {% if current_user.role == 'user' %}
+      <form class="tb-search" action="{{ url_for('user_browse') }}" method="get" role="search">
+        {{ icon('search', 18) }}<input type="search" name="q" placeholder="Search tasks..." maxlength="60" aria-label="Search tasks">
+      </form>
+      {% else %}<div class="tb-spacer"></div>{% endif %}
+      <div class="tb-right">
+        {% if current_user.role == 'user' %}
+          <a class="wallet-pill" href="{{ url_for('user_wallet') }}" title="Available balance">{{ icon('wallet', 16) }}<span>{{ current_user.balance|naira }}</span></a>
+        {% elif current_user.role == 'advertiser' %}
+          <a class="wallet-pill" href="{{ url_for('advertiser_wallet') }}" title="Advertiser balance">{{ icon('wallet', 16) }}<span>{{ current_user.advertiser_balance|naira }}</span></a>
+        {% endif %}
+        <button type="button" class="icon-btn js-theme-toggle" id="theme-toggle" aria-label="Toggle light / dark theme" title="Toggle theme">
+          <span class="ti-moon">{{ icon('moon', 20) }}</span><span class="ti-sun">{{ icon('sun', 20) }}</span>
+        </button>
+        {% set unread = unread_count() %}
+        <div class="dropdown" data-dropdown>
+          <button type="button" class="icon-btn bell" data-dropdown-toggle data-notif-toggle aria-label="Notifications">
+            {{ icon('bell', 20) }}{% if unread %}<span class="bell-count" id="bell-count">{{ unread if unread < 10 else '9+' }}</span>{% endif %}
+          </button>
+          <div class="dropdown-menu notif-menu">
+            <div class="dm-head"><b>Notifications</b></div>
+            {% for n in recent_notifs() %}
+              <div class="notif {% if not n.is_read %}unread{% endif %}"><b>{{ n.title }}</b><span>{{ n.message }}</span><small>{{ n.created_at|dt }}</small></div>
+            {% else %}<div class="notif-empty">You're all caught up.</div>{% endfor %}
+          </div>
+        </div>
+        <div class="dropdown" data-dropdown>
+          <button type="button" class="profile-btn" data-dropdown-toggle aria-label="Account menu">
+            <img src="{{ avatar(current_user) }}" alt="" width="32" height="32"><span class="pb-name">{{ current_user.first_name }}</span>{{ icon('chevron-down', 16) }}
+          </button>
+          <div class="dropdown-menu">
+            <div class="dm-head"><b>{{ current_user.name }}</b><small>@{{ current_user.username }} &middot; {{ current_user.role|title }}</small></div>
+            <a href="{{ url_for('profile') }}">{{ icon('user', 16) }} Profile</a>
+            <a href="{{ url_for('user_settings') }}">{{ icon('settings', 16) }} Settings</a>
+            <form method="post" action="{{ url_for('logout') }}">{{ csrf_field() }}<button type="submit">{{ icon('logout', 16) }} Logout</button></form>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="main">{% block content %}{% endblock %}</main>
+    {% set slot_name = 'adsense_footer' %}{% include 'components/adsense_slot.html' %}
+    <footer class="dash-footer">&copy; {{ now_year }} {{ site.name }} &middot; <a href="{{ url_for('legal', page='terms') }}">Terms</a> &middot; <a href="{{ url_for('legal', page='privacy') }}">Privacy</a> &middot; <a href="{{ url_for('legal', page='contact') }}">Contact</a></footer>
+  </div>
+</div>
+{% endblock %}

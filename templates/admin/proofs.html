@@ -1,0 +1,33 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Proofs Verification - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Proofs Verification Center</h1><p class="muted">Approving pays the worker instantly and triggers referral rewards.</p></div></div>
+<div class="tabs">{% for key, label in [('pending','Pending'),('approved','Approved'),('rejected','Rejected'),('flagged','Flagged')] %}<a class="tab t-{{ key }} {% if tab == key %}on{% endif %}" href="{{ qurl(status=key) }}">{{ label }} <span class="count">{{ counts.get(key, 0) }}</span></a>{% endfor %}</div>
+{% if task_id %}<p class="muted mt-12">Showing proofs for task #{{ task_id }} &middot; <a href="{{ qurl(task='') }}">clear filter</a></p>{% endif %}
+<section class="card mt-12">
+{% if p.items %}
+  {% if tab in ('pending', 'flagged') %}
+  <form method="post" action="{{ url_for('admin_proofs_bulk') }}" id="bulk-form" class="bulk-bar">{{ csrf_field() }}<input type="hidden" name="action" value=""><input type="hidden" name="reason" value="">
+    <span><b data-selected-count>0</b> selected</span>
+    <button class="btn btn-green btn-sm" type="button" data-bulk-action="approve">Bulk approve</button>
+    <button class="btn btn-danger btn-sm" type="button" data-bulk-action="reject">Bulk reject</button></form>
+  {% endif %}
+  <div class="table-wrap"><table class="table dense"><thead><tr>{% if tab in ('pending', 'flagged') %}<th><input type="checkbox" data-select-all aria-label="Select all"></th>{% endif %}<th>ID</th><th>Task</th><th>Category</th><th>User</th><th>Username used</th><th>Proof</th><th>Date</th><th>AI flag</th><th>{% if tab in ('pending', 'flagged') %}Actions{% else %}Reviewed{% endif %}</th></tr></thead><tbody>
+  {% for s in p.items %}<tr>
+    {% if tab in ('pending', 'flagged') %}<td><input type="checkbox" class="row-check" value="{{ s.id }}" aria-label="Select proof {{ s.id }}"></td>{% endif %}
+    <td>{{ s.id }}</td><td><a href="{{ url_for('user_task_detail', task_id=s.task_id) }}">{{ s.task.title }}</a><div class="small muted">{{ s.task.reward_per_user|naira }}</div></td>
+    <td>{{ s.task.category }}</td><td>{{ s.user.name }}<div class="small muted">@{{ s.user.username }}</div></td><td><b>{{ s.username_used }}</b></td>
+    <td><img class="thumb" src="{{ url_for('static', filename=s.proof_image) }}" alt="Proof {{ s.id }}" data-lightbox loading="lazy"></td><td>{{ s.submitted_at|dt }}</td>
+    <td>{% if s.ai_flag_reason %}<span class="flag-text">{{ icon('flag', 14) }} {{ s.ai_flag_reason }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="actions">{% if s.status in ('pending', 'flagged') %}
+      <form method="post" action="{{ url_for('admin_proof_action', proof_id=s.id, action='approve') }}">{{ csrf_field() }}<button class="btn btn-green btn-xs">Approve</button></form>
+      <button class="btn btn-danger btn-xs" type="button" data-modal-open="reject-proof" data-action="{{ url_for('admin_proof_action', proof_id=s.id, action='reject') }}">Reject</button>
+      {% else %}<span class="small muted">{{ s.reviewed_at|dt }}{% if s.reviewer %}<br>by @{{ s.reviewer.username }}{% endif %}{% if s.rejection_reason %}<br><span class="neg">{{ s.rejection_reason }}</span>{% endif %}</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{{ pager(p) }}
+{% else %}{{ empty('Nothing in this tab.', 'shield') }}{% endif %}
+</section>
+<div class="modal" id="reject-proof" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Reject proof</h3>
+  <form method="post">{{ csrf_field() }}<label class="field"><span>Reason (shown to the worker)</span><textarea name="reason" rows="3" maxlength="500" required placeholder="e.g. Screenshot does not show the completed action"></textarea></label><button class="btn btn-danger btn-block" type="submit">Reject proof</button></form></div></div>
+<div class="modal" id="bulk-reject-modal" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Reject selected proofs</h3>
+  <label class="field"><span>Reason (sent to every selected worker)</span><textarea id="bulk-reason" rows="3" maxlength="500"></textarea></label><button class="btn btn-danger btn-block" type="button" data-bulk-confirm>Reject selected</button></div></div>
+{% endblock %}

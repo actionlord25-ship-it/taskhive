@@ -1,0 +1,12 @@
+<div class="card-head"><h3>Task categories</h3><button class="btn btn-primary btn-sm" type="button" data-modal-open="cat-modal" data-action="{{ url_for('admin_category_save') }}" data-fill='{{ {"id": "", "name": "", "icon": "tag", "description": ""}|tojson }}'>{{ icon('plus', 14) }} Add category</button></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Icon</th><th>Name</th><th>Description</th><th>Tasks</th><th>Actions</th></tr></thead><tbody>
+{% for c in categories() %}<tr><td><span class="cat-ic">{{ icon(c.icon or 'tag', 18) }}</span></td><td><b>{{ c.name }}</b></td><td class="small muted">{{ c.description }}</td><td>{{ task_counts.get(c.name, 0) }}</td>
+  <td class="actions"><button class="btn btn-ghost btn-xs" type="button" data-modal-open="cat-modal" data-action="{{ url_for('admin_category_save') }}" data-fill='{{ {"id": c.id, "name": c.name, "icon": c.icon or "tag", "description": c.description or ""}|tojson }}'>{{ icon('edit', 14) }}</button>
+  <form method="post" action="{{ url_for('admin_category_delete', cid=c.id) }}" data-confirm="Delete the {{ c.name }} category?">{{ csrf_field() }}<button class="btn btn-ghost btn-xs neg">{{ icon('trash', 14) }}</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="modal" id="cat-modal" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Category</h3>
+  <form method="post">{{ csrf_field() }}<input type="hidden" name="id">
+    <label class="field"><span>Name</span><input name="name" maxlength="50" required></label>
+    <label class="field"><span>Icon</span><select name="icon">{% for i in icon_choices %}<option value="{{ i }}">{{ i|title }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Description</span><input name="description" maxlength="200"></label>
+    <button class="btn btn-primary btn-block" type="submit">Save category</button></form></div></div>

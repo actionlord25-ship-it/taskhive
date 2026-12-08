@@ -1,0 +1,37 @@
+{% set slot_name = 'adsense_footer' %}{% include 'components/adsense_slot.html' %}
+<footer class="pub-footer">
+  <div class="container footer-grid">
+    <div>
+      {% include 'components/logo.html' %}
+      <p class="muted mt-12">{{ site.tagline }}</p>
+      <div class="secure-badge mt-12">{{ icon('lock', 16) }} <span>Payments secured by <b>Paystack</b></span></div>
+    </div>
+    <div>
+      <h4>Platform</h4>
+      <a href="{{ url_for('index') }}#how">How It Works</a>
+      <a href="{{ url_for('marketplace') }}">Marketplace</a>
+      <a href="{{ url_for('index') }}#pricing">Pricing</a>
+      <a href="{{ url_for('index') }}#faq">FAQs</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <a href="{{ url_for('legal', page='terms') }}">Terms of Service</a>
+      <a href="{{ url_for('legal', page='privacy') }}">Privacy Policy</a>
+      <a href="{{ url_for('legal', page='contact') }}">Contact Us</a>
+      <a href="{{ url_for('register', role='advertiser') }}">Advertise With Us</a>
+    </div>
+    <div>
+      <h4>Follow us</h4>
+      <div class="socials">
+        {% if site.facebook %}<a href="{{ site.facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">{{ icon('facebook') }}</a>{% endif %}
+        {% if site.instagram %}<a href="{{ site.instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">{{ icon('instagram') }}</a>{% endif %}
+        {% if site.twitter %}<a href="{{ site.twitter }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X">{{ icon('twitter') }}</a>{% endif %}
+        {% if site.youtube %}<a href="{{ site.youtube }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">{{ icon('youtube') }}</a>{% endif %}
+        {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">{{ icon('message') }}</a>{% endif %}
+        <a href="mailto:{{ site.email }}" aria-label="Email">{{ icon('mail') }}</a>
+      </div>
+      <p class="muted mt-12 small">{{ site.email }}</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">&copy; {{ now_year }} {{ site.name }}. All rights reserved.</div>
+</footer>

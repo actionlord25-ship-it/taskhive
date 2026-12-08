@@ -1,0 +1,4 @@
+{#- Usage: {% set slot_name = 'adsense_top_banner' %}{% include 'components/adsense_slot.html' %}
+    Renders ZERO space until static/js/adsense.js confirms a valid ADSENSE_CLIENT_ID. -#}
+{% set slot_id = ads.slots.get(slot_name, '') %}
+<div class="adsense-slot-wrapper" data-ad-slot="{{ slot_name }}" style="display:none !important; min-height:0 !important; height:0 !important; overflow:hidden !important; margin:0 !important; padding:0 !important; border:0 !important; line-height:0 !important;"><ins class="adsbygoogle" style="display:block" data-ad-client="{{ ads.client }}" data-ad-slot="{{ slot_id }}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>

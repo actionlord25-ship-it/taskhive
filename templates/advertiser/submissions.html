@@ -1,0 +1,22 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Submissions Review - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Submissions Review</h1><p class="muted">{% if can_review %}You can approve or reject proofs for your tasks.{% else %}Proofs are verified by {{ site.name }} moderators before workers are paid.{% endif %}</p></div></div>
+<div class="tabs">
+  <a class="tab {% if not status %}on{% endif %}" href="{{ qurl(status='') }}">All</a>
+  {% for s, l in [('pending','Pending'),('approved','Approved'),('rejected','Rejected'),('flagged','Flagged')] %}<a class="tab t-{{ s }} {% if status == s %}on{% endif %}" href="{{ qurl(status=s) }}">{{ l }}</a>{% endfor %}
+</div>
+{% if task_id %}<p class="muted mt-12">Filtered by task #{{ task_id }} &middot; <a href="{{ qurl(task='') }}">clear filter</a></p>{% endif %}
+<section class="card mt-12">
+{% if p.items %}<div class="table-wrap"><table class="table"><thead><tr><th>Task</th><th>Worker</th><th>Username used</th><th>Proof</th><th>Submitted</th><th>Status</th>{% if can_review %}<th>Actions</th>{% endif %}</tr></thead><tbody>
+  {% for s in p.items %}<tr><td>{{ s.task.title }}</td><td>@{{ s.user.username }}</td><td><b>{{ s.username_used }}</b></td>
+    <td><img class="thumb" src="{{ url_for('static', filename=s.proof_image) }}" alt="Proof" data-lightbox loading="lazy"></td><td>{{ s.submitted_at|dt }}</td>
+    <td>{{ badge(s.status) }}{% if s.ai_flag_reason %}<div class="small warn-text">{{ s.ai_flag_reason }}</div>{% endif %}{% if s.rejection_reason %}<div class="small neg">{{ s.rejection_reason }}</div>{% endif %}</td>
+    {% if can_review %}<td class="actions">{% if s.status in ('pending', 'flagged') %}
+      <form method="post" action="{{ url_for('advertiser_proof_review', proof_id=s.id) }}">{{ csrf_field() }}<input type="hidden" name="action" value="approve"><button class="btn btn-green btn-xs">Approve</button></form>
+      <button class="btn btn-danger btn-xs" type="button" data-modal-open="reject-modal" data-action="{{ url_for('advertiser_proof_review', proof_id=s.id) }}">Reject</button>{% endif %}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No submissions to show.', 'inbox') }}{% endif %}
+</section>
+{% if can_review %}<div class="modal" id="reject-modal" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Reject proof</h3>
+  <form method="post">{{ csrf_field() }}<input type="hidden" name="action" value="reject"><label class="field"><span>Reason (shown to the worker)</span><textarea name="reason" rows="3" maxlength="500" required></textarea></label><button class="btn btn-danger btn-block" type="submit">Reject proof</button></form></div></div>{% endif %}
+{% endblock %}

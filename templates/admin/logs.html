@@ -1,0 +1,10 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Admin Logs - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Admin Logs</h1><p class="muted">Audit trail of every admin action.</p></div></div>
+<section class="card">
+{% if p.items %}<div class="table-wrap"><table class="table dense"><thead><tr><th>ID</th><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>
+  {% for l in p.items %}<tr><td>{{ l.id }}</td><td>{{ l.created_at|dt }}</td><td>@{{ l.admin.username }}</td><td><code>{{ l.action }}</code></td><td>{{ l.target_type or '—' }}{% if l.target_id %} #{{ l.target_id }}{% endif %}</td><td class="small">{{ l.details }}</td></tr>{% endfor %}
+</tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No admin actions logged yet.', 'file') }}{% endif %}
+</section>
+{% endblock %}

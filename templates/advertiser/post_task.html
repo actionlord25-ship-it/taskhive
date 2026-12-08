@@ -1,0 +1,31 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Post New Task - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Post New Task</h1><p class="muted">Tasks go live after a quick admin review. Rejected tasks are refunded in full.</p></div></div>
+<form method="post" enctype="multipart/form-data" class="grid grid-detail" data-post-task data-commission="{{ cfg.commission }}" data-balance="{{ current_user.advertiser_balance|int }}" data-min-reward="{{ cfg.min_reward }}" data-max-reward="{{ cfg.max_reward }}" data-min-workers="{{ cfg.min_workers }}" data-max-workers="{{ cfg.max_workers }}" data-submit-once>
+  {{ csrf_field() }}
+  <section class="card">
+    <label class="field"><span>Category</span><select name="category" required><option value="">Select a category</option>{% for c in categories() %}<option {% if form.category == c.name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Title</span><input type="text" name="title" value="{{ form.title or '' }}" maxlength="100" placeholder="e.g. Follow our Instagram page and like 3 posts" required data-counter="100"><small class="counter"></small></label>
+    <label class="field"><span>Description</span><textarea name="description" rows="3" maxlength="2000" placeholder="What is this task about and who is it for?" required>{{ form.description or '' }}</textarea></label>
+    <label class="field"><span>Instructions</span><textarea name="instructions" rows="6" maxlength="3000" placeholder="One step per line, for example:&#10;Open the link below&#10;Follow the page&#10;Like the latest 3 posts&#10;Take a screenshot showing you followed" required>{{ form.instructions or '' }}</textarea><small>Each line becomes a numbered step for the worker.</small></label>
+    <label class="field"><span>Task link (https://)</span><input type="url" name="task_link" value="{{ form.task_link or '' }}" placeholder="https://instagram.com/yourpage" pattern="https://.*" maxlength="1000" required></label>
+    <div class="field"><span>Example proof image <em class="muted">(optional)</em></span>
+      <label class="dropzone" data-dropzone><input type="file" name="example" accept="image/jpeg,image/png" hidden>
+        <div class="dz-empty">{{ icon('upload', 28) }}<b>Show workers what a good proof looks like</b><small>JPG or PNG, max 5MB</small></div><img class="dz-preview" alt="Example preview" hidden></label></div>
+  </section>
+  <aside><section class="card sticky">
+    <h3>Cost calculator</h3>
+    <label class="field"><span>Reward per user (₦{{ cfg.min_reward }} - ₦{{ cfg.max_reward }})</span><input type="number" name="reward" value="{{ form.reward or '' }}" min="{{ cfg.min_reward }}" max="{{ cfg.max_reward }}" step="1" inputmode="numeric" required data-calc></label>
+    <label class="field"><span>Workers needed ({{ cfg.min_workers }} - {{ '{:,}'.format(cfg.max_workers) }})</span><input type="number" name="workers" value="{{ form.workers or '' }}" min="{{ cfg.min_workers }}" max="{{ cfg.max_workers }}" step="1" inputmode="numeric" required data-calc></label>
+    <dl class="summary">
+      <div><dt>Total cost (reward &times; workers)</dt><dd id="calc-total">₦0</dd></div>
+      <div><dt>Platform fee ({{ cfg.commission|round(2)|string|replace('.0', '') }}%)</dt><dd id="calc-fee">₦0</dd></div>
+      <div class="grand"><dt>Grand total</dt><dd id="calc-grand">₦0</dd></div>
+      <div><dt>Your balance</dt><dd>{{ current_user.advertiser_balance|naira }}</dd></div>
+    </dl>
+    <div class="notice" id="calc-warn" hidden>{{ icon('alert', 18) }} <span>Your balance is not enough. <a href="{{ url_for('advertiser_wallet') }}">Deposit funds</a> first.</span></div>
+    <button class="btn btn-orange btn-block btn-lg" type="submit">Submit task for approval</button>
+  </section></aside>
+</form>
+{% endblock %}

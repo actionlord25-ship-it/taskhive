@@ -1,0 +1,22 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Browse Tasks - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Browse Tasks</h1><p class="muted">{{ p.total }} task{{ '' if p.total == 1 else 's' }} available</p></div></div>
+<form class="card filters" method="get" action="{{ url_for('user_browse') }}">
+  <label class="field"><span>Keyword</span><input type="search" name="q" value="{{ kw }}" placeholder="Search tasks" maxlength="60"></label>
+  <label class="field"><span>Category</span><select name="category" data-autosubmit><option value="">All categories</option>{% for c in categories() %}<option value="{{ c.name }}" {% if cat == c.name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Min reward (₦)</span><input type="number" name="min" value="{{ rmin if rmin is not none else '' }}" min="0" inputmode="numeric"></label>
+  <label class="field"><span>Max reward (₦)</span><input type="number" name="max" value="{{ rmax if rmax is not none else '' }}" min="0" inputmode="numeric"></label>
+  <label class="field"><span>Sort by</span><select name="sort" data-autosubmit><option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option><option value="reward" {% if sort == 'reward' %}selected{% endif %}>Highest Reward</option><option value="slots" {% if sort == 'slots' %}selected{% endif %}>Most Slots</option></select></label>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Apply</button><a class="btn btn-ghost" href="{{ url_for('user_browse') }}">Reset</a></div>
+</form>
+{% if p.items %}
+  <div class="grid grid-4 mt-24">
+    {% for t in p.items %}
+      {% include 'components/task_card.html' %}
+      {% if loop.index == 4 %}<div class="grid-span">{% set slot_name = 'adsense_in_feed' %}{% include 'components/adsense_slot.html' %}</div>{% endif %}
+    {% endfor %}
+  </div>
+  {{ pager(p) }}
+{% else %}{{ empty('No tasks match your filters right now. Try a different category or check back soon.', 'search') }}{% endif %}
+{% endblock %}

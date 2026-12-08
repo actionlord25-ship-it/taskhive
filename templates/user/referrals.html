@@ -1,0 +1,19 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Referrals - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Referrals</h1><p class="muted">Earn {{ bonus|naira }} when a friend completes their first task, plus {{ pct }}% of everything they earn, for life.</p></div></div>
+<section class="card ref-card"><label class="field"><span>Your referral link</span></label>
+  <div class="linkbox"><input type="text" readonly value="{{ ref_link }}" aria-label="Referral link"><button class="btn btn-primary btn-sm" type="button" data-copy="{{ ref_link }}">{{ icon('copy', 16) }} Copy</button>
+  <a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text={{ ('Join ' ~ site.name ~ ' and earn money doing simple tasks: ' ~ ref_link)|urlencode }}">{{ icon('share', 16) }} WhatsApp</a></div>
+  <p class="small muted mt-12">Your code: <b>{{ current_user.referral_code }}</b></p></section>
+<div class="grid grid-3 stats mt-24">
+  <div class="stat"><span class="stat-ic blue">{{ icon('users', 20) }}</span><div><small>Total Referrals</small><strong>{{ rows|length }}</strong></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('check-circle', 20) }}</span><div><small>Active Referrals</small><strong>{{ active }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('gift', 20) }}</span><div><small>Referral Earnings</small><strong>{{ earnings|naira }}</strong></div></div>
+</div>
+<section class="card mt-24"><div class="card-head"><h3>Your referrals</h3></div>
+  {% if rows %}<div class="table-wrap"><table class="table"><thead><tr><th>Referred user</th><th>Date joined</th><th>Status</th><th>First task?</th><th>Commission earned</th></tr></thead><tbody>
+    {% for r, u in rows %}<tr><td><div class="user-cell"><img src="{{ avatar(u) }}" alt="" width="28" height="28"><span>{{ u.first_name }} <small class="muted">@{{ u.username }}</small></span></div></td><td>{{ r.created_at|dshort }}</td><td>{{ badge('active' if r.bonus_paid else 'pending', 'Active' if r.bonus_paid else 'Joined') }}</td><td>{{ 'Yes' if r.bonus_paid else 'No' }}</td><td class="pos">{{ (r.lifetime_earnings + (r.bonus_amount if r.bonus_paid else 0))|naira }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{{ empty('Nobody has joined with your link yet. Share it to start earning.', 'users') }}{% endif %}
+</section>
+{% endblock %}

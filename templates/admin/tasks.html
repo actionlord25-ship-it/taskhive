@@ -1,0 +1,31 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Tasks - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Tasks Management</h1><p class="muted">{{ p.total }} task{{ '' if p.total == 1 else 's' }}</p></div><div class="ph-actions"><a class="btn btn-outline" href="{{ url_for('admin_export', kind='tasks') }}">{{ icon('download', 16) }} Export CSV</a></div></div>
+<form class="card filters" method="get">
+  <label class="field"><span>Status</span><select name="status" data-autosubmit><option value="">All</option>{% for s in ['pending','active','paused','completed','rejected'] %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s|title }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Category</span><select name="category" data-autosubmit><option value="">All</option>{% for c in categories() %}<option value="{{ c.name }}" {% if cat == c.name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+  <label class="field"><span>Advertiser</span><input type="search" name="advertiser" value="{{ adv }}" placeholder="Username or email"></label>
+  <div class="filter-actions"><button class="btn btn-primary" type="submit">Filter</button><a class="btn btn-ghost" href="{{ url_for('admin_tasks') }}">Reset</a></div></form>
+<section class="card mt-24">
+{% if p.items %}<div class="table-wrap"><table class="table dense"><thead><tr><th>ID</th><th>Title</th><th>Advertiser</th><th>Category</th><th>Reward</th><th>Done / Needed</th><th>Total paid in</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>
+  {% for t in p.items %}<tr><td>{{ t.id }}</td><td><a href="{{ url_for('user_task_detail', task_id=t.id) }}">{{ t.title }}</a>{% if t.rejection_reason %}<div class="small neg">{{ t.rejection_reason }}</div>{% endif %}</td><td>@{{ t.advertiser.username }}</td>
+    <td><span class="cat-inline">{{ icon(cat_icon(t.category), 14) }} {{ t.category }}</span></td><td>{{ t.reward_per_user|naira }}</td><td>{{ t.completed_count }} / {{ t.total_workers_needed }}<div class="progress sm"><span style="width: {{ t.progress }}%"></span></div></td>
+    <td>{{ t.grand_total|naira }}<div class="small muted">fee {{ t.platform_fee|naira }}</div></td><td>{{ badge(t.status) }}</td><td>{{ t.created_at|dshort }}</td>
+    <td class="actions">
+      {% if t.status == 'pending' %}<form method="post" action="{{ url_for('admin_task_action', task_id=t.id, action='approve') }}">{{ csrf_field() }}<button class="btn btn-green btn-xs">Approve</button></form>
+        <button class="btn btn-danger btn-xs" type="button" data-modal-open="reject-task" data-action="{{ url_for('admin_task_action', task_id=t.id, action='reject') }}">Reject</button>{% endif %}
+      {% if t.status == 'active' %}<form method="post" action="{{ url_for('admin_task_action', task_id=t.id, action='pause') }}">{{ csrf_field() }}<button class="btn btn-ghost btn-xs" title="Pause">{{ icon('pause', 14) }}</button></form>{% endif %}
+      {% if t.status == 'paused' %}<form method="post" action="{{ url_for('admin_task_action', task_id=t.id, action='resume') }}">{{ csrf_field() }}<button class="btn btn-ghost btn-xs" title="Resume">{{ icon('play', 14) }}</button></form>{% endif %}
+      <a class="btn btn-ghost btn-xs" href="{{ url_for('admin_proofs', task=t.id) }}" title="Proofs">{{ icon('shield', 14) }}</a>
+      <button class="btn btn-ghost btn-xs" type="button" title="Edit" data-modal-open="edit-task" data-action="{{ url_for('admin_task_edit', task_id=t.id) }}" data-fill='{{ {"title": t.title, "description": t.description, "instructions": t.instructions, "task_link": t.task_link}|tojson }}'>{{ icon('edit', 14) }}</button>
+      <form method="post" action="{{ url_for('admin_task_action', task_id=t.id, action='delete') }}" data-confirm="Delete this task? Funds are refunded to the advertiser. Tasks with submissions cannot be deleted.">{{ csrf_field() }}<button class="btn btn-ghost btn-xs neg" title="Delete">{{ icon('trash', 14) }}</button></form>
+    </td></tr>{% endfor %}
+</tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No tasks match these filters.', 'layers') }}{% endif %}
+</section>
+<div class="modal" id="reject-task" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Reject task</h3><p class="muted">The advertiser is refunded in full.</p>
+  <form method="post">{{ csrf_field() }}<label class="field"><span>Reason</span><textarea name="reason" rows="3" maxlength="500" required></textarea></label><button class="btn btn-danger btn-block" type="submit">Reject &amp; refund</button></form></div></div>
+<div class="modal" id="edit-task" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Edit task</h3>
+  <form method="post">{{ csrf_field() }}<label class="field"><span>Title</span><input name="title" maxlength="100" required></label><label class="field"><span>Description</span><textarea name="description" rows="3" maxlength="2000" required></textarea></label>
+  <label class="field"><span>Instructions</span><textarea name="instructions" rows="5" maxlength="3000" required></textarea></label><label class="field"><span>Task link</span><input type="url" name="task_link" pattern="https://.*" required></label><button class="btn btn-primary btn-block" type="submit">Save changes</button></form></div></div>
+{% endblock %}

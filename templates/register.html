@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Create account - {{ site.name }}{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    {% include 'components/logo.html' %}
+    <h2>Do Tasks, Earn Instantly.<br>Post Tasks, Grow Faster.</h2>
+    <p>One platform for people who want to earn and brands that want real engagement.</p>
+    <ul class="ticks light">
+      <li>{{ icon('check', 16) }} Free to join, no hidden fees</li>
+      <li>{{ icon('check', 16) }} {{ setting('referral_bonus')|int|naira }} referral bonus for every friend who completes a task</li>
+      <li>{{ icon('check', 16) }} Withdraw straight to your Nigerian bank account</li>
+    </ul>
+  </aside>
+  <main class="auth-main">
+    <form class="auth-card wide" method="post" novalidate id="register-form">
+      {{ csrf_field() }}
+      <input type="hidden" name="role" id="role-input" value="{{ form.role if form.role in ('user','advertiser') else 'user' }}">
+      <h1>Create your account</h1>
+      <div class="tabs seg" data-role-tabs>
+        <button type="button" class="tab {% if form.role != 'advertiser' %}on{% endif %}" data-role="user">{{ icon('wallet', 16) }} I want to Earn</button>
+        <button type="button" class="tab {% if form.role == 'advertiser' %}on{% endif %}" data-role="advertiser">{{ icon('target', 16) }} I want to Advertise</button>
+      </div>
+      <div class="grid grid-2 gap-sm">
+        <label class="field"><span>Full name</span><input type="text" name="name" value="{{ form.name or '' }}" autocomplete="name" maxlength="100" required></label>
+        <label class="field"><span>Username</span><input type="text" name="username" value="{{ form.username or '' }}" autocomplete="username" pattern="[A-Za-z0-9_]{3,20}" maxlength="20" required><small>3-20 letters, numbers or underscore</small></label>
+        <label class="field"><span>Email</span><input type="email" name="email" value="{{ form.email or '' }}" autocomplete="email" maxlength="100" required></label>
+        <label class="field"><span>Phone number</span><input type="tel" name="phone" value="{{ form.phone or '' }}" placeholder="08012345678" autocomplete="tel" inputmode="numeric" required></label>
+        <label class="field"><span>Password</span><div class="pw"><input type="password" name="password" autocomplete="new-password" minlength="8" required><button type="button" class="pw-toggle" data-pw-toggle aria-label="Show password">{{ icon('eye', 18) }}</button></div><small>At least 8 characters with a letter and a number</small></label>
+        <label class="field"><span>Confirm password</span><input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required></label>
+      </div>
+      <label class="field"><span>Referral code <em class="muted">(optional)</em></span><input type="text" name="referral_code" value="{{ form.referral_code or '' }}" placeholder="TH-XXXXXX" maxlength="20" style="text-transform:uppercase"></label>
+      <label class="check"><input type="checkbox" name="terms" value="1" required> <span>I agree to the <a href="{{ url_for('legal', page='terms') }}" target="_blank">Terms</a> and <a href="{{ url_for('legal', page='privacy') }}" target="_blank">Privacy Policy</a></span></label>
+      <button class="btn btn-orange btn-block btn-lg" type="submit">Create account</button>
+      <p class="center muted">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    </form>
+  </main>
+</div>
+{% endblock %}

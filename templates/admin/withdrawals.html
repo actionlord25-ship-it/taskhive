@@ -1,0 +1,19 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Withdrawals - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Withdrawals Management</h1><p class="muted">Pay the net amount to the bank account shown, then mark as paid.</p></div><div class="ph-actions"><a class="btn btn-outline" href="{{ url_for('admin_export', kind='withdrawals') }}">{{ icon('download', 16) }} Export CSV</a></div></div>
+<div class="tabs">{% for key, label in [('pending','Pending'),('approved','Approved'),('paid','Paid'),('rejected','Rejected')] %}<a class="tab t-{{ key }} {% if tab == key %}on{% endif %}" href="{{ qurl(status=key) }}">{{ label }} <span class="count">{{ counts.get(key, 0) }}</span></a>{% endfor %}</div>
+<section class="card mt-12">
+{% if p.items %}<div class="table-wrap"><table class="table dense"><thead><tr><th>ID</th><th>User</th><th>Bank</th><th>Account name</th><th>Account number</th><th>Amount</th><th>Fee</th><th>Net</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for w in p.items %}<tr><td>{{ w.id }}</td><td>{{ w.user.name }}<div class="small muted">@{{ w.user.username }}</div></td><td>{{ w.bank_name }}</td><td>{{ w.account_name }}</td>
+    <td><b>{{ w.account_number }}</b> <button class="btn btn-ghost btn-xs" type="button" data-copy="{{ w.account_number }}" aria-label="Copy account number">{{ icon('copy', 14) }}</button></td><td>{{ w.amount|naira }}</td><td>{{ w.fee|naira }}</td><td><b>{{ w.net_amount|naira }}</b></td><td>{{ w.created_at|dt }}</td>
+    <td>{{ badge(w.status) }}{% if w.rejection_reason %}<div class="small neg">{{ w.rejection_reason }}</div>{% endif %}</td>
+    <td class="actions">
+      {% if w.status == 'pending' %}<form method="post" action="{{ url_for('admin_withdrawal_action', wd_id=w.id, action='approve') }}">{{ csrf_field() }}<button class="btn btn-primary btn-xs">Approve</button></form>{% endif %}
+      {% if w.status in ('pending', 'approved') %}<form method="post" action="{{ url_for('admin_withdrawal_action', wd_id=w.id, action='paid') }}" data-confirm="Confirm you have sent {{ w.net_amount|naira }} to {{ w.account_name }}?">{{ csrf_field() }}<button class="btn btn-green btn-xs">Mark paid</button></form>
+        <button class="btn btn-danger btn-xs" type="button" data-modal-open="reject-wd" data-action="{{ url_for('admin_withdrawal_action', wd_id=w.id, action='reject') }}">Reject</button>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No withdrawals in this tab.', 'wallet') }}{% endif %}
+</section>
+<div class="modal" id="reject-wd" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Reject withdrawal</h3><p class="muted">The full amount is refunded to the user's balance.</p>
+  <form method="post">{{ csrf_field() }}<label class="field"><span>Reason</span><input name="reason" maxlength="300" required></label><button class="btn btn-danger btn-block" type="submit">Reject &amp; refund</button></form></div></div>
+{% endblock %}

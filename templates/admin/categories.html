@@ -1,0 +1,6 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Categories - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Categories</h1><p class="muted">Categories shown to advertisers and earners.</p></div></div>
+<section class="card">{% include 'admin/_categories.html' %}</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Deposits - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Deposits Verification</h1><p class="muted">Paystack deposits are credited automatically. Verify bank transfers here.</p></div></div>
+<div class="tabs">{% for key, label in [('pending','Pending Manual'),('approved','Approved'),('auto','Paystack Auto'),('rejected','Rejected')] %}<a class="tab {% if tab == key %}on{% endif %}" href="{{ qurl(tab=key) }}">{{ label }}{% if key == 'pending' and pending_manual %} <span class="count">{{ pending_manual }}</span>{% endif %}</a>{% endfor %}</div>
+<section class="card mt-12">
+{% if p.items %}<div class="table-wrap"><table class="table dense"><thead><tr><th>ID</th><th>Advertiser</th><th>Amount</th><th>Method</th><th>Reference</th><th>Proof</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for d in p.items %}<tr><td>{{ d.id }}</td><td>{{ d.advertiser.name }}<div class="small muted">@{{ d.advertiser.username }}</div></td><td><b>{{ d.amount|naira }}</b></td><td>{{ 'Paystack Auto' if d.method == 'paystack_auto' else 'Bank Transfer' }}</td><td><code>{{ d.reference }}</code></td>
+    <td>{% if d.proof_image %}<img class="thumb" src="{{ url_for('static', filename=d.proof_image) }}" alt="Transfer proof" data-lightbox loading="lazy">{% else %}<span class="muted">—</span>{% endif %}</td><td>{{ d.created_at|dt }}</td>
+    <td>{{ badge(d.status) }}{% if d.rejection_reason %}<div class="small neg">{{ d.rejection_reason }}</div>{% endif %}</td>
+    <td class="actions">{% if d.status == 'pending' %}
+      {% if d.method == 'bank_transfer' %}<form method="post" action="{{ url_for('admin_deposit_action', dep_id=d.id, action='approve') }}" data-confirm="Credit {{ d.amount|naira }} to @{{ d.advertiser.username }}?">{{ csrf_field() }}<button class="btn btn-green btn-xs">Approve</button></form>
+      {% else %}<form method="post" action="{{ url_for('admin_deposit_action', dep_id=d.id, action='verify') }}">{{ csrf_field() }}<button class="btn btn-primary btn-xs">Re-verify</button></form>{% endif %}
+      <button class="btn btn-danger btn-xs" type="button" data-modal-open="reject-dep" data-action="{{ url_for('admin_deposit_action', dep_id=d.id, action='reject') }}">Reject</button>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{{ pager(p) }}{% else %}{{ empty('No deposits in this tab.', 'credit-card') }}{% endif %}
+</section>
+<div class="modal" id="reject-dep" hidden><div class="modal-card"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button><h3>Reject deposit</h3>
+  <form method="post">{{ csrf_field() }}<label class="field"><span>Reason</span><input name="reason" maxlength="300" required></label><button class="btn btn-danger btn-block" type="submit">Reject deposit</button></form></div></div>
+{% endblock %}

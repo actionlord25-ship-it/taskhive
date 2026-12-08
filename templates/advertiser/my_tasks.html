@@ -1,0 +1,35 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}My Tasks - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Tasks</h1><p class="muted">{{ p.total }} task{{ '' if p.total == 1 else 's' }}</p></div><div class="ph-actions"><a class="btn btn-orange" href="{{ url_for('advertiser_post_task') }}">{{ icon('plus', 16) }} Post New Task</a></div></div>
+<div class="tabs">
+  <a class="tab {% if not status %}on{% endif %}" href="{{ qurl(status='') }}">All</a>
+  {% for s, l in [('pending','Pending Approval'),('active','Active'),('paused','Paused'),('completed','Completed'),('rejected','Rejected')] %}<a class="tab {% if status == s %}on{% endif %}" href="{{ qurl(status=s) }}">{{ l }}</a>{% endfor %}
+</div>
+<section class="card mt-12">
+{% if p.items %}<div class="table-wrap"><table class="table"><thead><tr><th>Title</th><th>Category</th><th>Reward</th><th>Needed / Done</th><th>Spent</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for t in p.items %}<tr>
+    <td><b>{{ t.title }}</b>{% if t.status == 'rejected' and t.rejection_reason %}<div class="small neg">Reason: {{ t.rejection_reason }}</div>{% endif %}</td>
+    <td><span class="cat-inline">{{ icon(cat_icon(t.category), 14) }} {{ t.category }}</span></td><td>{{ t.reward_per_user|naira }}</td>
+    <td>{{ t.total_workers_needed }} / {{ t.completed_count }}<div class="progress sm"><span style="width: {{ t.progress }}%"></span></div></td>
+    <td>{{ t.grand_total|naira }}</td><td>{{ badge(t.status, 'Pending Approval' if t.status == 'pending' else None) }}</td>
+    <td class="actions">
+      <a class="btn btn-ghost btn-xs" href="{{ url_for('user_task_detail', task_id=t.id) }}" title="View">{{ icon('eye', 14) }}</a>
+      <a class="btn btn-ghost btn-xs" href="{{ url_for('advertiser_submissions', task=t.id, status='') }}" title="View submissions">{{ icon('inbox', 14) }}</a>
+      {% if t.status in ('pending', 'active', 'paused') %}<button class="btn btn-ghost btn-xs" type="button" title="Edit" data-modal-open="edit-modal" data-action="{{ url_for('advertiser_task_edit', task_id=t.id) }}" data-fill='{{ {"title": t.title, "description": t.description, "instructions": t.instructions, "task_link": t.task_link}|tojson }}'>{{ icon('edit', 14) }}</button>{% endif %}
+      {% if t.status == 'active' %}<form method="post" action="{{ url_for('advertiser_task_action', task_id=t.id, action='pause') }}">{{ csrf_field() }}<button class="btn btn-ghost btn-xs" title="Pause">{{ icon('pause', 14) }}</button></form>{% endif %}
+      {% if t.status == 'paused' %}<form method="post" action="{{ url_for('advertiser_task_action', task_id=t.id, action='resume') }}">{{ csrf_field() }}<button class="btn btn-ghost btn-xs" title="Resume">{{ icon('play', 14) }}</button></form>{% endif %}
+      {% if t.status != 'completed' %}<form method="post" action="{{ url_for('advertiser_task_action', task_id=t.id, action='delete') }}" data-confirm="Delete this task? Unused funds are refunded to your wallet.">{{ csrf_field() }}<button class="btn btn-ghost btn-xs neg" title="Delete">{{ icon('trash', 14) }}</button></form>{% endif %}
+    </td></tr>{% endfor %}
+</tbody></table></div>{{ pager(p) }}
+{% else %}{{ empty('No tasks here yet.', 'layers') }}{% endif %}
+</section>
+<div class="modal" id="edit-modal" hidden><div class="modal-card" role="dialog" aria-modal="true"><button class="modal-x" type="button" data-modal-close aria-label="Close">{{ icon('x', 20) }}</button>
+  <h3>Edit task</h3><form method="post">{{ csrf_field() }}
+    <label class="field"><span>Title</span><input type="text" name="title" maxlength="100" required></label>
+    <label class="field"><span>Description</span><textarea name="description" rows="3" maxlength="2000" required></textarea></label>
+    <label class="field"><span>Instructions</span><textarea name="instructions" rows="5" maxlength="3000" required></textarea></label>
+    <label class="field"><span>Task link</span><input type="url" name="task_link" pattern="https://.*" required></label>
+    <p class="small muted">Reward and worker count cannot be changed after posting.</p>
+    <button class="btn btn-primary btn-block" type="submit">Save changes</button></form></div></div>
+{% endblock %}

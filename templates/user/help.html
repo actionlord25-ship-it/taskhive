@@ -1,0 +1,17 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Help - {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Help &amp; Support</h1><p class="muted">Quick answers to the things earners ask most.</p></div></div>
+<div class="grid grid-main">
+  <section class="card faq">
+    <details open><summary>How do I complete a task?</summary><p>Open a task from Browse Tasks, follow the numbered instructions using the task link, take a clear screenshot showing the finished action, then upload it with the username you used.</p></details>
+    <details><summary>When do I get paid?</summary><p>Your balance is credited as soon as your proof is approved. Proofs are normally reviewed within a few hours.</p></details>
+    <details><summary>Why was my proof rejected or flagged?</summary><p>Open My Submissions to see the reason. Flagged proofs (for example a duplicate image) are held for manual review.</p></details>
+    <details><summary>How do withdrawals work?</summary><p>Add your bank details in Wallet, then press Withdraw. The minimum is {{ setting('min_withdrawal')|int|naira }} and the fee is {{ setting('withdrawal_fee')|int|naira }}. Requests are approved and paid by our team.</p></details>
+    <details><summary>How does the daily check-in work?</summary><p>Claim your bonus once per day from the dashboard. Keep your streak going by claiming every day.</p></details>
+  </section>
+  <section class="card"><h3>Need a human?</h3><p class="muted">Include your username and the task or withdrawal ID.</p>
+    <p><a class="btn btn-primary btn-block" href="mailto:{{ site.email }}">{{ icon('mail', 16) }} Email support</a></p>
+    {% if site.whatsapp %}<p><a class="btn btn-green btn-block" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ site.whatsapp }}">{{ icon('message', 16) }} WhatsApp support</a></p>{% endif %}</section>
+</div>
+{% endblock %}

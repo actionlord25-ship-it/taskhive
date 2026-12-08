@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Task Marketplace - {{ site.name }}{% endblock %}
+{% block body %}
+{% include 'components/public_nav.html' %}
+<section class="page-hero"><div class="container"><h1>Task Marketplace</h1><p class="muted">Browse live tasks. Create a free account to start earning.</p></div></section>
+<section class="section tight">
+  <div class="container">
+    <div class="chips">
+      <a class="chip {% if not cat %}on{% endif %}" href="{{ url_for('marketplace') }}">All</a>
+      {% for c in categories() %}<a class="chip {% if cat == c.name %}on{% endif %}" href="{{ url_for('marketplace', category=c.name) }}">{{ icon(c.icon or 'tag', 14) }} {{ c.name }}</a>{% endfor %}
+    </div>
+    {% if p.items %}
+      <div class="grid grid-4">{% for t in p.items %}{% include 'components/task_card.html' %}{% endfor %}</div>
+      {{ pager(p) }}
+    {% else %}{{ empty('No live tasks in this category yet. Check back soon.', 'layers') }}{% endif %}
+  </div>
+</section>
+{% include 'components/public_footer.html' %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'layouts/dash.html' %}
+{% block title %}Dashboard - {{ site.name }}{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hello, {{ current_user.first_name }}</h1><p class="muted">Here is how your earnings are doing.</p></div>
+  <div class="ph-actions"><a class="btn btn-primary" href="{{ url_for('user_browse') }}">{{ icon('search', 16) }} Browse Tasks</a><a class="btn btn-outline" href="{{ url_for('user_wallet', withdraw=1) }}">{{ icon('wallet', 16) }} Withdraw</a><button class="btn btn-ghost" type="button" data-copy="{{ ref_link }}">{{ icon('copy', 16) }} Copy Referral Link</button></div></div>
+<div class="grid grid-5 stats">
+  <div class="stat"><span class="stat-ic blue">{{ icon('wallet', 20) }}</span><div><small>Available Balance</small><strong>{{ current_user.balance|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic orange">{{ icon('clock', 20) }}</span><div><small>Pending Balance</small><strong>{{ pending|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('trending', 20) }}</span><div><small>Total Earned</small><strong>{{ current_user.total_earned|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic blue">{{ icon('gift', 20) }}</span><div><small>Referral Earnings</small><strong>{{ ref_earn|naira }}</strong></div></div>
+  <div class="stat"><span class="stat-ic green">{{ icon('check-circle', 20) }}</span><div><small>Tasks Completed</small><strong>{{ done }}</strong></div></div>
+</div>
+<div class="grid grid-main mt-24">
+  <section class="card"><div class="card-head"><h3>Earnings - last 7 days</h3></div>
+    <div class="chart-box"><canvas data-chart="line" data-source="chart-earn" aria-label="Earnings chart"></canvas></div>
+    <script type="application/json" id="chart-earn">{{ {'labels': chart.labels, 'datasets': [{'label': 'Earnings (₦)', 'data': chart.data}]}|tojson }}</script>
+  </section>
+  <section class="card checkin"><div class="card-head"><h3>Daily check-in</h3><span class="badge b-active">{{ checkin.streak }}-day streak</span></div>
+    <div class="streak">{% for d in range(1, 8) %}<div class="day {% if d <= checkin.cycle %}done{% endif %}"><span>{% if d <= checkin.cycle %}{{ icon('check', 14) }}{% else %}{{ d }}{% endif %}</span><small>Day {{ d }}</small></div>{% endfor %}</div>
+    <form method="post" action="{{ url_for('user_checkin') }}">{{ csrf_field() }}
+      <button class="btn btn-orange btn-block" type="submit" {% if checkin.claimed %}disabled{% endif %}>{% if checkin.claimed %}Claimed today - come back tomorrow{% else %}Claim {{ bonus|naira }}{% endif %}</button></form>
+  </section>
+</div>
+<section class="card mt-24"><div class="card-head"><h3>Recently completed tasks</h3><a href="{{ url_for('user_submissions', status='approved') }}">View all</a></div>
+  {% if recent %}<div class="table-wrap"><table class="table"><thead><tr><th>Task</th><th>Category</th><th>Earned</th><th>Approved</th></tr></thead><tbody>
+    {% for s in recent %}<tr><td>{{ s.task.title }}</td><td><span class="cat-inline">{{ icon(cat_icon(s.task.category), 14) }} {{ s.task.category }}</span></td><td class="pos">+{{ s.task.reward_per_user|naira }}</td><td>{{ s.reviewed_at|dshort }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}{{ empty('No approved tasks yet. Pick a task and earn your first reward.', 'inbox') }}{% endif %}
+</section>
+{% endblock %}
